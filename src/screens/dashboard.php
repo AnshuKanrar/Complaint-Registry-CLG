@@ -56,15 +56,8 @@ if (!$rows) {
 // Notifications: status updates on complaints the user filed or upvoted.
 $notifs = '<div class="notif-item px-4 py-3 opacity-75">Login to see your notifications.</div>';
 if ($user) {
-    $st = $db->prepare(
-        'SELECT c.title, u.new_status, u.message, u.created_at
-           FROM complaint_updates u JOIN complaints c ON c.complaint_id = u.complaint_id
-          WHERE c.user_id = :u1 OR EXISTS(SELECT 1 FROM complaint_supporters s WHERE s.complaint_id = c.complaint_id AND s.user_id = :u2)
-          ORDER BY u.created_at DESC LIMIT 10'
-    );
-    $st->execute(['u1' => $uid, 'u2' => $uid]);
     $notifs = '';
-    foreach ($st as $n) {
+    foreach ($user['notifications'] as $n) {
         $notifs .= '<div class="notif-item theme-list-item px-4 py-3"><div class="fw-semibold">' . $e($n['title']) . '</div>'
             . '<div class="small opacity-75">' . $e(STATUS[$n['new_status']][1] . ($n['message'] ? ' — ' . $n['message'] : '')) . '</div>'
             . '<small class="font3 opacity-75">' . ago($n['created_at']) . '</small></div>';
