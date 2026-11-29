@@ -73,7 +73,8 @@
 /* 3. Long Curved Search Bar (Windows 11 Taskbar Search Style) */
 .btn-search-bar {
   width: 100%;
-  min-width: 220px;
+  /* CHANGE: was fixed 220px, overflowed narrow screens; now never wider than its container */
+  min-width: min(220px, 100%);
   max-width: 340px;
   height: 38px;
   padding: 0 1rem;

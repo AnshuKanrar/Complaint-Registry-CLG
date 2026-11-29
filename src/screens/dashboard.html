@@ -10,9 +10,11 @@
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 
     <!-- Custom Design System CSS Files -->
-    <link rel="stylesheet" href="/src/ui/typography.css">
-    <link rel="stylesheet" href="/src/ui/colors.css">
-    <link rel="stylesheet" href="/src/ui/buttons.css">
+    <!-- CHANGE: absolute "/src/ui/..." paths only worked when the server root was the repo root; relative paths work everywhere (also file://). Added dock.css. -->
+    <link rel="stylesheet" href="../ui/typography.css">
+    <link rel="stylesheet" href="../ui/colors.css">
+    <link rel="stylesheet" href="../ui/buttons.css">
+    <link rel="stylesheet" href="../ui/dock.css">
 
     <style>
         /* Prevent blinking text cursor on non-editable elements */
@@ -150,99 +152,7 @@
             opacity: 1;
         }
 
-        /* Left Floating Dock */
-        .left-dock {
-            position: fixed;
-            left: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 1025;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.65rem;
-            padding: 0.6rem;
-            border-radius: 16px;
-            border: 1px solid rgba(80, 75, 56, 0.25);
-            box-shadow: 0 8px 24px rgba(80, 75, 56, 0.16);
-        }
-
-        .left-dock .dock-item {
-            width: 42px;
-            height: 42px;
-            border-radius: 11px;
-            position: relative;
-        }
-
-        .left-dock .dock-item:hover {
-            transform: translateX(2px) scale(1.05);
-        }
-
-        /* Pure-CSS Hover Tooltips for Dock Icons */
-        .left-dock .dock-item::after {
-            content: attr(data-tooltip);
-            position: absolute;
-            left: calc(100% + 10px);
-            top: 50%;
-            transform: translateY(-50%) translateX(-4px);
-            background-color: var(--accent-highlight);
-            color: var(--text-on-dark);
-            font-family: var(--font-2);
-            font-size: 0.76rem;
-            font-weight: 600;
-            white-space: nowrap;
-            padding: 0.3rem 0.65rem;
-            border-radius: 6px;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.18s ease, transform 0.18s ease;
-            box-shadow: 0 4px 12px rgba(80, 75, 56, 0.2);
-        }
-
-        .left-dock .dock-item:hover::after {
-            opacity: 1;
-            transform: translateY(-50%) translateX(0);
-        }
-
-        /* Emergency Dock Icon Emphasis */
-        .dock-emergency {
-            background-color: #8b261d;
-            color: var(--text-on-dark);
-            border-color: #6e1c15;
-        }
-
-        .dock-emergency:hover {
-            background-color: #731e16;
-            color: var(--text-on-dark);
-            border-color: #5a150f;
-        }
-
-        /* Notification Dock Toggle States (Default ON via #notifToggle:checked) */
-        .dock-notif .icon-notif-on,
-        .dock-notif .icon-notif-off {
-            display: none;
-        }
-
-        /* When ON (checked) */
-        #notifToggle:checked ~ .left-dock .dock-notif {
-            background-color: var(--accent-highlight);
-            color: var(--text-on-dark);
-            border-color: var(--accent-highlight);
-        }
-
-        #notifToggle:checked ~ .left-dock .dock-notif:hover {
-            opacity: 0.92;
-        }
-
-        #notifToggle:checked ~ .left-dock .dock-notif .icon-notif-on {
-            display: block;
-        }
-
-        /* When OFF (unchecked) */
-        #notifToggle:not(:checked) ~ .left-dock .dock-notif .icon-notif-off {
-            display: block;
-            opacity: 0.65;
-        }
+        /* CHANGE: dock styles moved to ../ui/dock.css (shared by all pages) */
 
         /* Sync Notifications Modal Content with Toggle State */
         .notif-muted-banner {
@@ -389,34 +299,48 @@
             font-size: 0.84rem;
         }
 
-        /* Mobile Bottom Dock Adaptation */
-        @media (max-width: 767.98px) {
-            body {
-                padding-bottom: 72px;
+        /* CHANGE: responsive navbar. Brand text hides on phones, search shrinks to fit (was fixed 210px min and overflowed on ~320px screens). */
+        .top-navbar > .d-flex.ms-auto {
+            flex: 1 1 auto;
+            min-width: 0;
+            justify-content: flex-end;
+        }
+
+        .top-navbar .navbar-brand {
+            flex-shrink: 0;
+        }
+
+        .top-navbar .btn-search-bar {
+            min-width: 0;
+            flex: 1 1 140px;
+        }
+
+        @media (max-width: 575.98px) {
+            .top-navbar {
+                padding: 0 0.6rem;
             }
 
-            .left-dock {
-                left: 50%;
-                top: auto;
-                bottom: 0.85rem;
-                transform: translateX(-50%);
-                flex-direction: row;
-                padding: 0.45rem 0.75rem;
+            .top-navbar .navbar-brand span:last-child {
+                display: none;
             }
 
-            .left-dock .dock-item:hover {
-                transform: translateY(-2px) scale(1.05);
+            .top-navbar .btn-rect-curved {
+                padding: 0.35rem 0.8rem;
             }
+        }
 
-            .left-dock .dock-item::after {
-                left: 50%;
-                top: auto;
-                bottom: calc(100% + 8px);
-                transform: translateX(-50%);
-            }
+        /* CHANGE: modal scrolls on short/landscape screens instead of being cut off */
+        .css-modal-card {
+            max-height: 100%;
+            overflow-y: auto;
+        }
 
-            .left-dock .dock-item:hover::after {
-                transform: translateX(-50%);
+        /* CHANGE: ledger rows get tighter padding on phones */
+        @media (max-width: 575.98px) {
+            .complaint-row,
+            .panel-header {
+                padding-left: 1rem !important;
+                padding-right: 1rem !important;
             }
         }
     </style>
