@@ -16,7 +16,10 @@ foreach ($user['roles'] as $r) {
     $roles .= '<span class="role-chip font3">' . $e(ucfirst($r['role'])) . ($r['hostel_name'] ? ' · ' . $e($r['hostel_name']) : '') . '</span>';
 }
 
-echo strtr(file_get_contents(__DIR__ . '/profile.html'), [
+$stats = [];
+foreach ($user['stats'] as $k => $v) $stats["{{st_$k}}"] = (int)$v;
+
+echo strtr(file_get_contents(__DIR__ . '/profile.html'), $stats + [
     '{{name}}'    => $e($user['full_name']),
     '{{avatar}}'  => urlencode($user['full_name']),
     '{{email}}'   => $e($user['email']),
