@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="../ui/colors.css">
     <link rel="stylesheet" href="../ui/typography.css">
     <link rel="stylesheet" href="../ui/buttons.css">
+    <!-- CHANGE: dock.css was missing, so the left dock + notification bell were unstyled on this page -->
+    <link rel="stylesheet" href="../ui/dock.css">
 
     <style>
         * {
@@ -15,18 +17,7 @@
             margin: 0;
             padding: 0;
         }
-        .left-dock {
-            position: fixed;
-            left: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-            padding: 0.75rem;
-            border-radius: 12px;
-            z-index: 1000;
-        }
+        /* CHANGE: .left-dock moved to ../ui/dock.css */
         body {
             min-height: 100vh;
             display: flex;
@@ -38,6 +29,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            /* CHANGE: wrap so brand + search stack on narrow screens */
+            flex-wrap: wrap;
+            gap: 0.75rem;
         }
 
         .navbar-brand {
@@ -62,7 +56,8 @@
         }
 
         .page-header h1 {
-            font-size: 2.2rem;
+            /* CHANGE: fluid heading size instead of fixed 2.2rem */
+            font-size: clamp(1.6rem, 5vw, 2.2rem);
             margin-bottom: 0.5rem;
         }
 
@@ -81,7 +76,8 @@
         /* Contact Grid */
         .contacts-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            /* CHANGE: min(100%, 300px) so cards never overflow screens narrower than 300px */
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
             gap: 1.5rem;
         }
 
@@ -124,9 +120,27 @@
         .card-footer {
             margin-top: auto;
         }
+
+        /* CHANGE: phone spacing */
+        @media (max-width: 575.98px) {
+            .navbar {
+                padding: 0.75rem 1rem;
+            }
+
+            .main-container {
+                padding: 0 1rem;
+                margin: 1.25rem auto;
+            }
+
+            .contact-card {
+                padding: 1.1rem;
+            }
+        }
     </style>
 </head>
 <body class="theme-bg font2">
+    <!-- CHANGE: notifToggle checkbox was missing here, so the bell icon never showed. Must sit before .left-dock. -->
+    <input type="checkbox" id="notifToggle" hidden checked>
     <nav class="left-dock theme-navbar" aria-label="Quick Action Dock">
         <!-- 0. Home Icon -> Redirects to dashboard.html -->
         <a href="dashboard.html" class="btn-square-curved dock-item"
