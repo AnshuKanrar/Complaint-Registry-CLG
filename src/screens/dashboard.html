@@ -10,9 +10,11 @@
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 
     <!-- Custom Design System CSS Files -->
-    <link rel="stylesheet" href="/src/ui/typography.css">
-    <link rel="stylesheet" href="/src/ui/colors.css">
-    <link rel="stylesheet" href="/src/ui/buttons.css">
+    <!-- CHANGE: absolute "/src/ui/..." paths only worked when the server root was the repo root; relative paths work everywhere (also file://). Added dock.css. -->
+    <link rel="stylesheet" href="../ui/typography.css">
+    <link rel="stylesheet" href="../ui/colors.css">
+    <link rel="stylesheet" href="../ui/buttons.css">
+    <link rel="stylesheet" href="../ui/dock.css">
 
     <style>
         /* Prevent blinking text cursor on non-editable elements */
@@ -125,124 +127,15 @@
             display: none;
         }
 
-        #authStateToggle:checked ~ .top-navbar .logged-out-only,
         body.is-logged-in .logged-out-only {
             display: none !important;
         }
 
-        #authStateToggle:checked ~ .top-navbar .logged-in-only,
         body.is-logged-in .logged-in-only {
             display: inline-flex !important;
         }
 
-        .auth-preview-label {
-            font-size: 0.72rem;
-            padding: 0.22rem 0.6rem;
-            border-radius: 9999px;
-            border: 1px dashed rgba(80, 75, 56, 0.45);
-            color: var(--accent-highlight);
-            cursor: pointer;
-            opacity: 0.85;
-        }
-
-        .auth-preview-label:hover {
-            background-color: var(--bg-hover);
-            opacity: 1;
-        }
-
-        /* Left Floating Dock */
-        .left-dock {
-            position: fixed;
-            left: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 1025;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.65rem;
-            padding: 0.6rem;
-            border-radius: 16px;
-            border: 1px solid rgba(80, 75, 56, 0.25);
-            box-shadow: 0 8px 24px rgba(80, 75, 56, 0.16);
-        }
-
-        .left-dock .dock-item {
-            width: 42px;
-            height: 42px;
-            border-radius: 11px;
-            position: relative;
-        }
-
-        .left-dock .dock-item:hover {
-            transform: translateX(2px) scale(1.05);
-        }
-
-        /* Pure-CSS Hover Tooltips for Dock Icons */
-        .left-dock .dock-item::after {
-            content: attr(data-tooltip);
-            position: absolute;
-            left: calc(100% + 10px);
-            top: 50%;
-            transform: translateY(-50%) translateX(-4px);
-            background-color: var(--accent-highlight);
-            color: var(--text-on-dark);
-            font-family: var(--font-2);
-            font-size: 0.76rem;
-            font-weight: 600;
-            white-space: nowrap;
-            padding: 0.3rem 0.65rem;
-            border-radius: 6px;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.18s ease, transform 0.18s ease;
-            box-shadow: 0 4px 12px rgba(80, 75, 56, 0.2);
-        }
-
-        .left-dock .dock-item:hover::after {
-            opacity: 1;
-            transform: translateY(-50%) translateX(0);
-        }
-
-        /* Emergency Dock Icon Emphasis */
-        .dock-emergency {
-            background-color: #8b261d;
-            color: var(--text-on-dark);
-            border-color: #6e1c15;
-        }
-
-        .dock-emergency:hover {
-            background-color: #731e16;
-            color: var(--text-on-dark);
-            border-color: #5a150f;
-        }
-
-        /* Notification Dock Toggle States (Default ON via #notifToggle:checked) */
-        .dock-notif .icon-notif-on,
-        .dock-notif .icon-notif-off {
-            display: none;
-        }
-
-        /* When ON (checked) */
-        #notifToggle:checked ~ .left-dock .dock-notif {
-            background-color: var(--accent-highlight);
-            color: var(--text-on-dark);
-            border-color: var(--accent-highlight);
-        }
-
-        #notifToggle:checked ~ .left-dock .dock-notif:hover {
-            opacity: 0.92;
-        }
-
-        #notifToggle:checked ~ .left-dock .dock-notif .icon-notif-on {
-            display: block;
-        }
-
-        /* When OFF (unchecked) */
-        #notifToggle:not(:checked) ~ .left-dock .dock-notif .icon-notif-off {
-            display: block;
-            opacity: 0.65;
-        }
+        /* CHANGE: dock styles moved to ../ui/dock.css (shared by all pages) */
 
         /* Sync Notifications Modal Content with Toggle State */
         .notif-muted-banner {
@@ -389,34 +282,48 @@
             font-size: 0.84rem;
         }
 
-        /* Mobile Bottom Dock Adaptation */
-        @media (max-width: 767.98px) {
-            body {
-                padding-bottom: 72px;
+        /* CHANGE: responsive navbar. Brand text hides on phones, search shrinks to fit (was fixed 210px min and overflowed on ~320px screens). */
+        .top-navbar > .d-flex.ms-auto {
+            flex: 1 1 auto;
+            min-width: 0;
+            justify-content: flex-end;
+        }
+
+        .top-navbar .navbar-brand {
+            flex-shrink: 0;
+        }
+
+        .top-navbar .btn-search-bar {
+            min-width: 0;
+            flex: 1 1 140px;
+        }
+
+        @media (max-width: 575.98px) {
+            .top-navbar {
+                padding: 0 0.6rem;
             }
 
-            .left-dock {
-                left: 50%;
-                top: auto;
-                bottom: 0.85rem;
-                transform: translateX(-50%);
-                flex-direction: row;
-                padding: 0.45rem 0.75rem;
+            .top-navbar .navbar-brand span:last-child {
+                display: none;
             }
 
-            .left-dock .dock-item:hover {
-                transform: translateY(-2px) scale(1.05);
+            .top-navbar .btn-rect-curved {
+                padding: 0.35rem 0.8rem;
             }
+        }
 
-            .left-dock .dock-item::after {
-                left: 50%;
-                top: auto;
-                bottom: calc(100% + 8px);
-                transform: translateX(-50%);
-            }
+        /* CHANGE: modal scrolls on short/landscape screens instead of being cut off */
+        .css-modal-card {
+            max-height: 100%;
+            overflow-y: auto;
+        }
 
-            .left-dock .dock-item:hover::after {
-                transform: translateX(-50%);
+        /* CHANGE: ledger rows get tighter padding on phones */
+        @media (max-width: 575.98px) {
+            .complaint-row,
+            .panel-header {
+                padding-left: 1rem !important;
+                padding-right: 1rem !important;
             }
         }
     </style>
@@ -428,8 +335,6 @@
     <input type="checkbox" id="notifToggle" class="d-none" checked>
 
     <!-- Pure HTML/CSS Auth State Toggle for Preview (Replace with PHP session check later) -->
-    <input type="checkbox" id="authStateToggle" class="d-none">
-
     <!-- Fixed Compact Top Navbar -->
     <header class="top-navbar theme-navbar d-flex align-items-center justify-content-between gap-2">
         <!-- Brand -->
@@ -459,12 +364,6 @@
                 </svg>
                 <span class="notif-badge-dot" aria-hidden="true"></span>
             </a>
-
-            <!-- Pure HTML/CSS Preview Switch for Logged-In vs Logged-Out -->
-            <label for="authStateToggle" class="auth-preview-label d-none d-md-inline-block font3"
-                title="Switch between Logged-Out and Logged-In view">
-                Toggle Auth
-            </label>
 
             <!-- Circular Corners Login Button (from buttons.css) -->
             <a class="btn-rect-curved btn-primary btn-circular-pill logged-out-only" href="login.html">Login</a>
@@ -538,7 +437,7 @@
                 <div class="panel-header d-flex flex-wrap align-items-center justify-content-between gap-2 px-4 py-3">
                     <div>
                         <h2 class="h5 font1 fw-bold mb-0">Community Complaints</h2>
-                        <small class="font3 opacity-75" id="complaintCount">Showing 6 of 6 results</small>
+                        <small class="font3 opacity-75" id="complaintCount">{{complaint_count}}</small>
                     </div>
                     <a href="#addComplaintModal" class="btn-rect-curved btn-primary">
                         <span>+</span> Add Complaint
@@ -547,139 +446,7 @@
 
                 <!-- Complaints List -->
                 <ul class="list-unstyled mb-0" id="complaintList">
-
-                    <!-- Complaint Item 1 -->
-                    <li class="complaint-row theme-list-item d-flex flex-wrap flex-sm-nowrap align-items-center justify-content-between gap-3 px-4 py-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="d-flex align-items-center justify-content-center issue-icon">
-                                💧
-                            </div>
-                            <div>
-                                <div class="fw-semibold complaint-title">Water Leakage in Room 204</div>
-                                <small class="complaint-meta opacity-75">
-                                    <span class="fw-semibold">Hostel B</span> &middot; Filed 2 days ago
-                                </small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-auto ms-sm-0">
-                            <span class="status-pill status-pending">Pending</span>
-                            <button type="button" class="btn-square-curved" title="Upvote Me Too" aria-label="Upvote">
-                                👍
-                            </button>
-                            <span class="font3 small fw-semibold">12</span>
-                        </div>
-                    </li>
-
-                    <!-- Complaint Item 2 -->
-                    <li class="complaint-row theme-list-item d-flex flex-wrap flex-sm-nowrap align-items-center justify-content-between gap-3 px-4 py-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="d-flex align-items-center justify-content-center issue-icon">
-                                🍽️
-                            </div>
-                            <div>
-                                <div class="fw-semibold complaint-title">Mess Food Quality Concern</div>
-                                <small class="complaint-meta opacity-75">
-                                    <span class="fw-semibold">Hostel A</span> &middot; Filed 5 hours ago
-                                </small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-auto ms-sm-0">
-                            <span class="status-pill status-progress">In Progress</span>
-                            <button type="button" class="btn-square-curved is-active" title="Upvoted Me Too" aria-label="Upvoted">
-                                👍
-                            </button>
-                            <span class="font3 small fw-semibold">27</span>
-                        </div>
-                    </li>
-
-                    <!-- Complaint Item 3 -->
-                    <li class="complaint-row theme-list-item d-flex flex-wrap flex-sm-nowrap align-items-center justify-content-between gap-3 px-4 py-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="d-flex align-items-center justify-content-center issue-icon">
-                                📶
-                            </div>
-                            <div>
-                                <div class="fw-semibold complaint-title">Wi-Fi Not Working - Block B</div>
-                                <small class="complaint-meta opacity-75">
-                                    <span class="fw-semibold">Hostel B</span> &middot; Filed 4 days ago
-                                </small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-auto ms-sm-0">
-                            <span class="status-pill status-done">Done</span>
-                            <button type="button" class="btn-square-curved" title="Upvote Me Too" aria-label="Upvote">
-                                👍
-                            </button>
-                            <span class="font3 small fw-semibold">8</span>
-                        </div>
-                    </li>
-
-                    <!-- Complaint Item 4 -->
-                    <li class="complaint-row theme-list-item d-flex flex-wrap flex-sm-nowrap align-items-center justify-content-between gap-3 px-4 py-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="d-flex align-items-center justify-content-center issue-icon">
-                                🔊
-                            </div>
-                            <div>
-                                <div class="fw-semibold complaint-title">Noise Complaint - Night Hours</div>
-                                <small class="complaint-meta opacity-75">
-                                    <span class="fw-semibold">Hostel C</span> &middot; Filed 1 week ago
-                                </small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-auto ms-sm-0">
-                            <span class="status-pill status-pending">Pending</span>
-                            <button type="button" class="btn-square-curved" title="Upvote Me Too" aria-label="Upvote">
-                                👍
-                            </button>
-                            <span class="font3 small fw-semibold">3</span>
-                        </div>
-                    </li>
-
-                    <!-- Complaint Item 5 -->
-                    <li class="complaint-row theme-list-item d-flex flex-wrap flex-sm-nowrap align-items-center justify-content-between gap-3 px-4 py-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="d-flex align-items-center justify-content-center issue-icon">
-                                🪟
-                            </div>
-                            <div>
-                                <div class="fw-semibold complaint-title">Broken Window Lock</div>
-                                <small class="complaint-meta opacity-75">
-                                    <span class="fw-semibold">Hostel A</span> &middot; Filed 3 weeks ago
-                                </small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-auto ms-sm-0">
-                            <span class="status-pill status-progress">In Progress</span>
-                            <button type="button" class="btn-square-curved" title="Upvote Me Too" aria-label="Upvote">
-                                👍
-                            </button>
-                            <span class="font3 small fw-semibold">15</span>
-                        </div>
-                    </li>
-
-                    <!-- Complaint Item 6 -->
-                    <li class="complaint-row theme-list-item d-flex flex-wrap flex-sm-nowrap align-items-center justify-content-between gap-3 px-4 py-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="d-flex align-items-center justify-content-center issue-icon">
-                                🧼
-                            </div>
-                            <div>
-                                <div class="fw-semibold complaint-title">Cleanliness Issue - Common Washroom</div>
-                                <small class="complaint-meta opacity-75">
-                                    <span class="fw-semibold">Hostel C</span> &middot; Filed 2 months ago
-                                </small>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-auto ms-sm-0">
-                            <span class="status-pill status-done">Done</span>
-                            <button type="button" class="btn-square-curved" title="Upvote Me Too" aria-label="Upvote">
-                                👍
-                            </button>
-                            <span class="font3 small fw-semibold">5</span>
-                        </div>
-                    </li>
-
+                    {{complaints}}
                 </ul>
             </section>
         </main>
@@ -736,21 +503,7 @@
 
                 <!-- Shown when Dock Notification Toggle is ON -->
                 <div class="notif-active-feed">
-                    <div class="notif-item theme-list-item px-4 py-3">
-                        <div class="fw-semibold">Wi-Fi Issue Resolved</div>
-                        <div class="small opacity-75">Block B maintenance marked your complaint as Done.</div>
-                        <small class="font3 opacity-75">12 mins ago</small>
-                    </div>
-                    <div class="notif-item theme-list-item px-4 py-3">
-                        <div class="fw-semibold">Mess Food Quality Concern</div>
-                        <div class="small opacity-75">Status updated from Pending to In Progress.</div>
-                        <small class="font3 opacity-75">2 hours ago</small>
-                    </div>
-                    <div class="notif-item theme-list-item px-4 py-3">
-                        <div class="fw-semibold">+5 New "Me Too" Upvotes</div>
-                        <div class="small opacity-75">Students in Hostel B upvoted Water Leakage in Room 204.</div>
-                        <small class="font3 opacity-75">1 day ago</small>
-                    </div>
+                    {{notifications}}
                 </div>
             </div>
         </div>

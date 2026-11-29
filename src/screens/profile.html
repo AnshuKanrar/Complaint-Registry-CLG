@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My profile</title>
+
+    <link rel="stylesheet" href="../ui/colors.css">
+    <link rel="stylesheet" href="../ui/typography.css">
+    <link rel="stylesheet" href="../ui/buttons.css">
+    <link rel="stylesheet" href="../ui/dock.css">
+
+    <!-- Served by profile.php, which fills the {{placeholders}} from the session. Material look: flat tonal surfaces + elevation shadows, no gradients. -->
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { min-height: 100vh; display: flex; flex-direction: column; }
+
+        .navbar { padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; }
+
+        .main-container { width: 100%; max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem 3rem; display: flex; flex-direction: column; gap: 1.25rem; }
+
+        /* Material card: flat surface + elevation 1 */
+        .md-card { border-radius: 16px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(36, 59, 49, 0.2), 0 1px 2px rgba(36, 59, 49, 0.12); }
+
+        .profile-head { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+        .avatar { width: 88px; height: 88px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 2px 6px rgba(36, 59, 49, 0.25); }
+        .profile-name { font-size: 1.8rem; line-height: 1.1; }
+        .profile-email { opacity: 0.75; font-size: 0.95rem; margin-top: 0.15rem; }
+
+        /* Tonal chips (Material "assist chips") */
+        .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+        .role-chip { padding: 0.25rem 0.8rem; border-radius: 8px; font-size: 0.78rem; font-weight: 600; background-color: var(--bg-hover); border: 1px solid rgba(36, 59, 49, 0.2); }
+
+        .section-title { font-size: 1.15rem; margin-bottom: 0.75rem; }
+
+        /* Label / value rows separated by hairline dividers */
+        .detail-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+        .detail { padding: 0.75rem 0; border-bottom: 1px solid rgba(36, 59, 49, 0.12); }
+        .detail dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.65; }
+        .detail dd { font-size: 1rem; font-weight: 600; margin-top: 0.15rem; word-break: break-word; }
+
+        .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+        @media (max-width: 640px) {
+            .navbar { padding: 0.8rem 1rem; }
+            .main-container { padding: 1.25rem 1rem 6rem; }
+            .detail-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="theme-bg font2">
+    <input type="checkbox" id="notifToggle" hidden checked>
+    <nav class="left-dock theme-navbar" aria-label="Quick Action Dock">
+        <a href="dashboard.php" class="btn-square-curved dock-item" data-tooltip="Home / Dashboard" aria-label="Home">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+        </a>
+
+        <a href="emergency.html" class="btn-square-curved dock-item dock-emergency" data-tooltip="Emergency" aria-label="Emergency">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+        </a>
+
+        <a href="myIssues.html" class="btn-square-curved dock-item" data-tooltip="Personal Issues" aria-label="Personal Issues">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+        </a>
+
+        <label for="notifToggle" class="btn-square-curved dock-item dock-notif mb-0"
+            data-tooltip="Notifications: ON / OFF" aria-label="Toggle Notifications">
+            <svg class="icon-notif-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <svg class="icon-notif-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                <path d="M18.63 13A17.89 17.89 0 0 1 18 8"></path>
+                <path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"></path>
+                <path d="M18 8a6 6 0 0 0-9.33-5"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+        </label>
+    </nav>
+
+    <nav class="navbar theme-navbar">
+        <a href="dashboard.php" class="navbar-brand font1" style="text-decoration:none;color:inherit;font-size:1.4rem;font-weight:700;">Complaint Box</a>
+    </nav>
+
+    <main class="main-container">
+        <section class="md-card theme-list profile-head">
+            <img class="avatar" src="https://ui-avatars.com/api/?name={{avatar}}&size=176&background=243B31&color=F2F6F3&bold=true" alt="Profile avatar">
+            <div>
+                <h1 class="profile-name font1">{{name}}</h1>
+                <p class="profile-email">{{email}}</p>
+                <div class="chips">{{roles}}</div>
+            </div>
+        </section>
+
+        <section class="md-card theme-list">
+            <h2 class="section-title font1">Contact</h2>
+            <dl class="detail-list">
+                <div class="detail"><dt>Email</dt><dd>{{email}}</dd></div>
+                <div class="detail"><dt>Phone</dt><dd>{{phone}}</dd></div>
+            </dl>
+        </section>
+
+        <section class="md-card theme-list">
+            <h2 class="section-title font1">Student details</h2>
+            <dl class="detail-list">
+                <div class="detail"><dt>Roll no</dt><dd class="font3">{{roll_no}}</dd></div>
+                <div class="detail"><dt>Branch</dt><dd>{{branch}}</dd></div>
+                <div class="detail"><dt>Admission year</dt><dd>{{year}}</dd></div>
+                <div class="detail"><dt>Hostel</dt><dd>{{hostel}}</dd></div>
+                <div class="detail"><dt>Room</dt><dd class="font3">{{room}}</dd></div>
+            </dl>
+        </section>
+
+        <div class="actions">
+            <a href="myIssues.html" class="btn-rect-curved btn-primary">My issues</a>
+            <a href="dashboard.php" class="btn-rect-curved">Back to dashboard</a>
+            <a href="../core/auth/logout.php" class="btn-rect-curved">Logout</a>
+        </div>
+    </main>
+</body>
+</html>
