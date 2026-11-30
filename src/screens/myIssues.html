@@ -261,7 +261,7 @@
             <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                 <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
             </svg>
-            <input type="text" id="myIssuesSearch" placeholder="Search your issues...">
+            <input type="text" placeholder="Search your issues...">
         </div>
     </nav>
 
@@ -273,13 +273,13 @@
                 <h1 class="font1">My issues</h1>
                 <p>History and current resolution status of complaints submitted by you.</p>
             </div>
-            <!-- Total count badge -->
-            <div class="theme-list issue-counter font3" id="myIssuesCounter">
-                Total Filed: 0
+            <!-- Total count badge (PHP team can echo count($myIssues) here) -->
+            <div class="theme-list issue-counter font3">
+                Total Filed: 3
             </div>
         </div>
 
-        <div class="issues-list" id="myIssuesList">
+        <div class="issues-list">
 
             <!-- 
               PHP TEAM NOTE: 
@@ -360,7 +360,5 @@
 
     </main>
 
-    <script src="../core/auth/session.js"></script>
-    <script src="../core/backend/myIssues.js"></script>
 </body>
 </html>

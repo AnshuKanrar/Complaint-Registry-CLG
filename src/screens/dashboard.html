@@ -346,13 +346,13 @@
         <!-- Center/Right Controls: Circular Search Bar + Notification Button + Auth Action -->
         <div class="d-flex align-items-center gap-2 ms-auto">
             <!-- Circular Search Bar (from buttons.css) -->
-            <form class="btn-search-bar" id="searchForm" role="search" action="#" method="get">
+            <form class="btn-search-bar" role="search" action="#" method="get">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="search" id="searchInput" name="q" placeholder="Search complaints, hostels, or status..." aria-label="Search">
+                <input type="search" name="q" placeholder="Search complaints, hostels, or status..." aria-label="Search">
             </form>
 
             <!-- Notification Button on the right side of Search Bar -->
@@ -373,9 +373,6 @@
                 <img src="https://ui-avatars.com/api/?name=Student+User&background=504B38&color=F8F3D9&bold=true"
                     alt="User Profile Avatar">
             </a>
-
-            <!-- Logged-In Logout Button -->
-            <button type="button" id="logoutBtn" class="btn-rect-curved btn-circular-pill logged-in-only">Logout</button>
         </div>
     </header>
 
@@ -463,29 +460,11 @@
                     <a href="#" class="btn-circle" aria-label="Close modal">&times;</a>
                 </div>
                 <div class="p-4">
-                    <form id="addComplaintForm" action="../../backend/api/complaints_create.php" method="post" enctype="multipart/form-data">
-                        <div id="addComplaintFeedback" class="small mb-3 d-none" role="alert"></div>
-                        <div class="mb-3">
-                            <label for="complaintHostel" class="form-label small fw-semibold">Hostel</label>
-                            <select class="form-control-themed" id="complaintHostel" name="hostel_id" required>
-                                <option value="">Loading hostels...</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label for="complaintCategory" class="form-label small fw-semibold">Category</label>
-                            <select class="form-control-themed" id="complaintCategory" name="category_id" required>
-                                <option value="">Loading categories...</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label for="complaintRoom" id="complaintRoomLabel" class="form-label small fw-semibold">Room Number</label>
-                            <input type="text" class="form-control-themed" id="complaintRoom" name="room_no"
-                                maxlength="10" placeholder="e.g. 204">
-                        </div>
+                    <form id="addComplaintForm" action="#" method="post" enctype="multipart/form-data">
                         <div class="mb-3">
                             <label for="complaintTitle" class="form-label small fw-semibold">Title</label>
                             <input type="text" class="form-control-themed" id="complaintTitle" name="title"
-                                maxlength="150" placeholder="e.g. Water Leakage in Room 204" required>
+                                placeholder="e.g. Water Leakage in Room 204" required>
                         </div>
                         <div class="mb-3">
                             <label for="complaintDesc" class="form-label small fw-semibold">Description</label>
@@ -493,9 +472,9 @@
                                 placeholder="Describe the issue clearly..." required></textarea>
                         </div>
                         <div class="mb-4">
-                            <label for="complaintProof" class="form-label small fw-semibold">Proof (JPEG/PNG photo)</label>
+                            <label for="complaintProof" class="form-label small fw-semibold">Proof (photo)</label>
                             <input type="file" class="form-control-themed" id="complaintProof" name="proof"
-                                accept="image/jpeg,image/png" required>
+                                accept="image/*" required>
                         </div>
                         <div class="d-flex justify-content-end gap-2">
                             <a href="#" class="btn-rect-curved">Cancel</a>
@@ -523,46 +502,8 @@
                 </div>
 
                 <!-- Shown when Dock Notification Toggle is ON -->
-                <div class="notif-active-feed" id="notificationsFeed">
-                    <div class="notif-item theme-list-item px-4 py-3">
-                        <div class="fw-semibold">Sign in for live notifications</div>
-                        <div class="small opacity-75">Log in to see status changes and "Me Too" upvotes on your complaints.</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Pure HTML/CSS Complaint Detail & Staff Status Modal -->
-        <div class="css-modal-overlay" id="complaintDetailModal" role="dialog" aria-modal="true"
-            aria-labelledby="detailTitle">
-            <div class="css-modal-card theme-list">
-                <div class="panel-header d-flex align-items-center justify-content-between px-4 py-3">
-                    <h5 class="font1 fw-bold mb-0" id="detailTitle">Complaint Details</h5>
-                    <a href="#" class="btn-circle" aria-label="Close complaint details">&times;</a>
-                </div>
-                <div class="p-4" style="max-height: 75vh; overflow-y: auto;">
-                    <div id="detailBody">
-                        <p class="small opacity-75 mb-0">Select a complaint to view details and timeline.</p>
-                    </div>
-                    <form id="statusUpdateForm" class="d-none mt-3 pt-3" style="border-top: 1px solid rgba(80, 75, 56, 0.18);" method="post" action="../../backend/api/complaint_status.php">
-                        <div id="statusUpdateFeedback" class="small mb-2 d-none" role="alert"></div>
-                        <div class="mb-2">
-                            <label for="detailStatusSelect" class="form-label small fw-semibold">Update Status</label>
-                            <select class="form-control-themed" id="detailStatusSelect" name="status" required>
-                                <option value="unresolved">Pending</option>
-                                <option value="in_progress">In Progress</option>
-                                <option value="finished">Done</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label for="detailStatusMessage" class="form-label small fw-semibold">Staff Remark (optional)</label>
-                            <input type="text" class="form-control-themed" id="detailStatusMessage" name="message" maxlength="500" placeholder="Add a short update note...">
-                        </div>
-                        <div class="d-flex justify-content-end gap-2">
-                            <a href="#" class="btn-rect-curved">Close</a>
-                            <button type="submit" class="btn-rect-curved btn-primary">Save Status</button>
-                        </div>
-                    </form>
+                <div class="notif-active-feed">
+                    {{notifications}}
                 </div>
             </div>
         </div>
@@ -583,8 +524,6 @@
         </footer>
     </div>
 
-    <script src="../core/auth/session.js"></script>
-    <script src="../core/backend/dashboard.js"></script>
 </body>
 
 </html>
