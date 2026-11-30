@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Complaint Box — Login &amp; Sign Up</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+    <!-- Existing Design System CSS Files -->
+    <link rel="stylesheet" href="../ui/typography.css">
+    <link rel="stylesheet" href="../ui/colors.css">
+    <link rel="stylesheet" href="../ui/buttons.css">
+
+    <style>
+        body {
+            font-family: var(--font-2);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 58px;
+        }
+
+        .top-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 58px;
+            z-index: 1030;
+            font-size: 0.84rem;
+            padding: 0 1.25rem;
+        }
+
+        .top-navbar .navbar-brand {
+            font-family: var(--font-1);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-highlight);
+            text-decoration: none;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-badge {
+            background-color: var(--accent-highlight);
+            color: var(--text-on-dark);
+            font-family: var(--font-3);
+            font-size: 0.75rem;
+            padding: 0.2rem 0.45rem;
+            border-radius: 6px;
+        }
+
+        .auth-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(80, 75, 56, 0.14);
+        }
+
+        .panel-header {
+            background-color: rgba(80, 75, 56, 0.06);
+            border-bottom: 1px solid rgba(80, 75, 56, 0.18);
+        }
+
+        .form-control-themed {
+            background-color: var(--bg-main);
+            color: var(--accent-highlight);
+            border: 1px solid rgba(80, 75, 56, 0.3);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            width: 100%;
+            font-family: var(--font-2);
+            font-size: 0.9rem;
+        }
+
+        .form-control-themed:focus {
+            outline: 2px solid rgba(80, 75, 56, 0.25);
+            border-color: var(--accent-highlight);
+        }
+
+        .auth-feedback {
+            font-size: 0.88rem;
+            border-radius: 8px;
+            padding: 0.6rem 0.85rem;
+            border: 1px solid rgba(80, 75, 56, 0.25);
+        }
+    </style>
+</head>
+
+<body class="theme-bg font2">
+    <header class="top-navbar theme-navbar d-flex align-items-center justify-content-between gap-2">
+        <a class="navbar-brand font1 d-flex align-items-center gap-2" href="dashboard.html">
+            <span class="brand-badge font3">CB</span>
+            <span>Complaint Box</span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn-rect-curved" href="emergency.html">Emergency</a>
+            <a class="btn-rect-curved" href="dashboard.html">Back to Dashboard</a>
+        </div>
+    </header>
+
+    <main class="auth-wrapper">
+        <section class="auth-card theme-list">
+            <div class="panel-header d-flex align-items-center justify-content-between px-4 py-3">
+                <h1 class="h5 font1 fw-bold mb-0" id="authHeading">Sign In</h1>
+                <div class="d-flex gap-2">
+                    <button type="button" id="tabLogin" class="btn-rect-curved btn-primary">Login</button>
+                    <button type="button" id="tabSignup" class="btn-rect-curved">Student Sign Up</button>
+                </div>
+            </div>
+
+            <div class="p-4">
+                <div id="authFeedback" class="auth-feedback d-none mb-3" role="alert"></div>
+
+                <!-- Login Form -->
+                <form id="loginForm" method="post" action="../../backend/auth/login.php">
+                    <div class="mb-3">
+                        <label for="loginEmail" class="form-label small fw-semibold">College Email</label>
+                        <input type="email" class="form-control-themed" id="loginEmail" name="email"
+                            placeholder="student@college.edu" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="loginPassword" class="form-label small fw-semibold">Password</label>
+                        <input type="password" class="form-control-themed" id="loginPassword" name="password"
+                            placeholder="Enter your password" required>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="dashboard.html" class="btn-rect-curved">Cancel</a>
+                        <button type="submit" class="btn-rect-curved btn-primary">Login</button>
+                    </div>
+                </form>
+
+                <!-- Student Signup Form -->
+                <form id="signupForm" class="d-none" method="post" action="../../backend/auth/signup.php">
+                    <div class="mb-3">
+                        <label for="signupName" class="form-label small fw-semibold">Full Name</label>
+                        <input type="text" class="form-control-themed" id="signupName" name="full_name"
+                            maxlength="120" placeholder="e.g. Priya Verma" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-7">
+                            <label for="signupEmail" class="form-label small fw-semibold">College Email</label>
+                            <input type="email" class="form-control-themed" id="signupEmail" name="email"
+                                maxlength="190" placeholder="you@college.edu" required>
+                        </div>
+                        <div class="col-sm-5">
+                            <label for="signupRoll" class="form-label small fw-semibold">Roll Number</label>
+                            <input type="text" class="form-control-themed" id="signupRoll" name="roll_no"
+                                maxlength="20" placeholder="2024BCS015" required>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-6">
+                            <label for="signupHostel" class="form-label small fw-semibold">Hostel</label>
+                            <select class="form-control-themed" id="signupHostel" name="hostel_id" required>
+                                <option value="">Loading hostels...</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="signupRoom" class="form-label small fw-semibold">Room Number</label>
+                            <input type="text" class="form-control-themed" id="signupRoom" name="room_no"
+                                maxlength="10" placeholder="e.g. 204">
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-4">
+                            <label for="signupBranch" class="form-label small fw-semibold">Branch</label>
+                            <input type="text" class="form-control-themed" id="signupBranch" name="branch"
+                                maxlength="50" placeholder="CSE">
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="signupYear" class="form-label small fw-semibold">Admission Year</label>
+                            <input type="number" class="form-control-themed" id="signupYear" name="admission_year"
+                                min="2000" max="2100" placeholder="2024">
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="signupPhone" class="form-label small fw-semibold">Phone (Optional)</label>
+                            <input type="text" class="form-control-themed" id="signupPhone" name="phone"
+                                maxlength="20" placeholder="+91 ...">
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-4">
+                        <div class="col-sm-6">
+                            <label for="signupPassword" class="form-label small fw-semibold">Password (min 8 chars)</label>
+                            <input type="password" class="form-control-themed" id="signupPassword" name="password"
+                                minlength="8" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="signupConfirm" class="form-label small fw-semibold">Confirm Password</label>
+                            <input type="password" class="form-control-themed" id="signupConfirm" name="confirm_password"
+                                minlength="8" required>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="dashboard.html" class="btn-rect-curved">Cancel</a>
+                        <button type="submit" class="btn-rect-curved btn-primary">Create Student Account</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script src="../core/auth/session.js"></script>
+    <script>
+        (function initAuthPage() {
+            const tabLogin = document.getElementById('tabLogin');
+            const tabSignup = document.getElementById('tabSignup');
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const heading = document.getElementById('authHeading');
+            const feedback = document.getElementById('authFeedback');
+            const hostelSelect = document.getElementById('signupHostel');
+
+            function showFeedback(message, isError) {
+                feedback.textContent = message;
+                feedback.classList.remove('d-none');
+                feedback.style.backgroundColor = isError ? '#f8d7da' : '#d3e4cd';
+                feedback.style.color = isError ? '#58151c' : '#254621';
+            }
+
+            function switchMode(mode) {
+                feedback.classList.add('d-none');
+                if (mode === 'signup') {
+                    loginForm.classList.add('d-none');
+                    signupForm.classList.remove('d-none');
+                    tabSignup.classList.add('btn-primary');
+                    tabLogin.classList.remove('btn-primary');
+                    heading.textContent = 'Student Sign Up';
+                } else {
+                    signupForm.classList.add('d-none');
+                    loginForm.classList.remove('d-none');
+                    tabLogin.classList.add('btn-primary');
+                    tabSignup.classList.remove('btn-primary');
+                    heading.textContent = 'Sign In';
+                }
+            }
+
+            tabLogin.addEventListener('click', () => switchMode('login'));
+            tabSignup.addEventListener('click', () => switchMode('signup'));
+
+            async function loadHostels() {
+                try {
+                    const res = await fetch('../../backend/api/meta.php', { credentials: 'same-origin' });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    hostelSelect.innerHTML = '<option value="">Select your hostel</option>';
+                    (data.hostels || []).forEach((h) => {
+                        const opt = document.createElement('option');
+                        opt.value = h.hostel_id;
+                        opt.textContent = `${h.name} (${h.code})`;
+                        hostelSelect.appendChild(opt);
+                    });
+                } catch (_err) {
+                    hostelSelect.innerHTML = '<option value="">Could not load hostels</option>';
+                }
+            }
+
+            async function handleSubmit(form, endpoint) {
+                feedback.classList.add('d-none');
+                const formData = new FormData(form);
+                const csrfToken = formData.get('csrf_token') || window.CB_SESSION?.csrf_token || '';
+
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-Token': csrfToken,
+                    },
+                    body: formData,
+                });
+
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    showFeedback(data.error || 'Request failed.', true);
+                    return;
+                }
+
+                showFeedback('Success! Redirecting to dashboard...', false);
+                window.location.href = 'dashboard.html';
+            }
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleSubmit(loginForm, '../../backend/auth/login.php');
+            });
+
+            signupForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleSubmit(signupForm, '../../backend/auth/signup.php');
+            });
+
+            document.addEventListener('DOMContentLoaded', () => {
+                loadHostels();
+                if (window.location.hash === '#signup') {
+                    switchMode('signup');
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>
