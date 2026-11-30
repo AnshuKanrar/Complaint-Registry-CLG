@@ -83,7 +83,18 @@
   box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);
 }
 
-body.login-failed .snackbar {
+/* :not(.snackbar-flash) matters: that element also carries the shared .snackbar class, so
+   without it both bars would show (and stack) on a failed login. */
+body.login-failed .snackbar:not(.snackbar-flash) {
+  display: block;
+  animation: snackbar-life 4.5s ease forwards;
+}
+
+.snackbar-flash {
+  background-color: var(--accent-highlight);
+}
+
+body.flash-msg .snackbar-flash {
   display: block;
   animation: snackbar-life 4.5s ease forwards;
 }

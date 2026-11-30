@@ -184,12 +184,39 @@
             border-bottom: 1px solid rgba(80, 75, 56, 0.18);
         }
 
+        /* CHANGE: the two-column layout makes each panel much narrower than a full-width list, so
+           rows stack (info on top, badges/upvote below) and wrap on their own width, not the
+           viewport's — Bootstrap's flex-sm-nowrap assumed a full-width list and squeezed/overlapped
+           text here. */
         .complaint-row {
+            display: flex !important;
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 0.6rem;
             border-bottom: 1px solid rgba(80, 75, 56, 0.14);
         }
 
         .complaint-row:last-child {
             border-bottom: none;
+        }
+
+        .complaint-info {
+            min-width: 0;
+        }
+
+        .complaint-title {
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        .complaint-meta {
+            display: block;
+            white-space: normal;
+        }
+
+        .complaint-actions {
+            flex-wrap: wrap;
+            margin-left: calc(42px + 0.75rem); /* lines up under the title, past the icon */
         }
 
         .issue-icon {
@@ -200,6 +227,12 @@
             border-radius: 10px;
             font-size: 1.15rem;
             flex-shrink: 0;
+        }
+
+        @media (max-width: 420px) {
+            .complaint-actions {
+                margin-left: 0;
+            }
         }
 
         /* Status Badges Harmonized with Palette */
@@ -226,6 +259,60 @@
             background-color: #d3e4cd;
             color: #254621;
             border: 1px solid rgba(37, 70, 33, 0.25);
+        }
+
+        /* Severity Badges: derived from age + upvotes, see complaint_create query in dashboard.php */
+        .severity-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.28rem 0.6rem;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .severity-high {
+            background-color: #f3c6c2;
+            color: #6b1f17;
+            border: 1px solid rgba(107, 31, 23, 0.3);
+        }
+
+        .severity-medium {
+            background-color: #f3e2a9;
+            color: #5c4308;
+            border: 1px solid rgba(92, 67, 8, 0.25);
+        }
+
+        .severity-low {
+            background-color: var(--bg-list);
+            color: var(--accent-highlight);
+            border: 1px solid rgba(80, 75, 56, 0.2);
+        }
+
+        /* Warden/caretaker status controls: one small button per status, current one disabled+filled. */
+        .status-action-btn {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.28rem 0.6rem;
+            border-radius: 9999px;
+            border: 1px solid var(--accent-highlight);
+            background-color: transparent;
+            color: var(--accent-highlight);
+            cursor: pointer;
+        }
+
+        .status-action-btn:hover {
+            background-color: var(--bg-hover);
+        }
+
+        .status-action-btn.is-current {
+            background-color: var(--accent-highlight);
+            color: var(--text-on-dark);
+            cursor: default;
+        }
+
+        .filed-by {
+            font-weight: 600;
         }
 
         .notif-item {
@@ -346,13 +433,15 @@
         <!-- Center/Right Controls: Circular Search Bar + Notification Button + Auth Action -->
         <div class="d-flex align-items-center gap-2 ms-auto">
             <!-- Circular Search Bar (from buttons.css) -->
-            <form class="btn-search-bar" role="search" action="#" method="get">
+            <form class="btn-search-bar" role="search" action="dashboard.php" method="get">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="search" name="q" placeholder="Search complaints, hostels, or status..." aria-label="Search">
+                <input type="search" name="q" value="{{q}}" list="searchSuggestions"
+                    placeholder="Search complaints, hostels, or category..." aria-label="Search">
+                <datalist id="searchSuggestions">{{search_suggestions}}</datalist>
             </form>
 
             <!-- Notification Button on the right side of Search Bar -->
@@ -379,7 +468,7 @@
     <!-- Left Floating Dock -->
     <nav class="left-dock theme-navbar" aria-label="Quick Action Dock">
         <!-- 1. Emergency Icon -> Redirects to emergencyPage.html -->
-        <a href="emergency.html" class="btn-square-curved dock-item dock-emergency"
+        <a href="emergency.php" class="btn-square-curved dock-item dock-emergency"
             data-tooltip="Emergency" aria-label="Emergency">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -390,7 +479,7 @@
         </a>
 
         <!-- 2. Personal Issues Icon -> Redirects to userOwnIssues.html -->
-        <a href="myIssues.html" class="btn-square-curved dock-item"
+        <a href="myIssues.php" class="btn-square-curved dock-item"
             data-tooltip="Personal Issues" aria-label="Personal Issues">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -425,30 +514,45 @@
         <main class="container dashboard-container py-4 py-md-5">
 
             <!-- Section 1: Welcome Banner -->
-            <section class="hero-section theme-list p-4 mb-4">
-                <h1 class="h3 font1 fw-bold mb-1">Welcome to Complaint Box</h1>
-                <p class="mb-0 opacity-75">Track, upvote, and resolve hostel issues in one clean ledger.</p>
-            </section>
-
-            <!-- Section 2: Complaints Ledger Panel -->
-            <section class="ledger-panel theme-list">
-
-                <!-- Panel Header -->
-                <div class="panel-header d-flex flex-wrap align-items-center justify-content-between gap-2 px-4 py-3">
-                    <div>
-                        <h2 class="h5 font1 fw-bold mb-0">Community Complaints</h2>
-                        <small class="font3 opacity-75" id="complaintCount">{{complaint_count}}</small>
-                    </div>
-                    <a href="#addComplaintModal" class="btn-rect-curved btn-primary">
-                        <span>+</span> Add Complaint
-                    </a>
+            <section class="hero-section theme-list p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <h1 class="h3 font1 fw-bold mb-1">Welcome to Complaint Box</h1>
+                    <p class="mb-0 opacity-75">Track, upvote, and resolve hostel issues in one clean ledger.</p>
                 </div>
-
-                <!-- Complaints List -->
-                <ul class="list-unstyled mb-0" id="complaintList">
-                    {{complaints}}
-                </ul>
+                <a href="#addComplaintModal" class="btn-rect-curved btn-primary flex-shrink-0">
+                    <span>+</span> Add Complaint
+                </a>
             </section>
+
+            <!-- Section 2: Two-column ledger — your room's issues (left) vs hostel-wide issues (right) -->
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <section class="ledger-panel theme-list h-100">
+                        <div class="panel-header d-flex flex-wrap align-items-center justify-content-between gap-2 px-4 py-3">
+                            <div>
+                                <h2 class="h5 font1 fw-bold mb-0">{{left_title}}</h2>
+                                <small class="font3 opacity-75">{{left_count}}</small>
+                            </div>
+                        </div>
+                        <ul class="list-unstyled mb-0">
+                            {{left_complaints}}
+                        </ul>
+                    </section>
+                </div>
+                <div class="col-lg-6">
+                    <section class="ledger-panel theme-list h-100">
+                        <div class="panel-header d-flex flex-wrap align-items-center justify-content-between gap-2 px-4 py-3">
+                            <div>
+                                <h2 class="h5 font1 fw-bold mb-0">{{right_title}}</h2>
+                                <small class="font3 opacity-75">{{right_count}}</small>
+                            </div>
+                        </div>
+                        <ul class="list-unstyled mb-0">
+                            {{right_complaints}}
+                        </ul>
+                    </section>
+                </div>
+            </div>
         </main>
 
         <!-- Pure HTML/CSS Add Complaint Modal -->
@@ -460,21 +564,27 @@
                     <a href="#" class="btn-circle" aria-label="Close modal">&times;</a>
                 </div>
                 <div class="p-4">
-                    <form id="addComplaintForm" action="#" method="post" enctype="multipart/form-data">
+                    <form id="addComplaintForm" action="../core/backend/complaint_create.php" method="post" enctype="multipart/form-data">
                         <div class="mb-3">
                             <label for="complaintTitle" class="form-label small fw-semibold">Title</label>
                             <input type="text" class="form-control-themed" id="complaintTitle" name="title"
                                 placeholder="e.g. Water Leakage in Room 204" required>
                         </div>
                         <div class="mb-3">
-                            <label for="complaintDesc" class="form-label small fw-semibold">Description</label>
+                            <label for="complaintCategory" class="form-label small fw-semibold">Category</label>
+                            <select class="form-control-themed" id="complaintCategory" name="category_id" required>
+                                {{category_options}}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="complaintDesc" class="form-label small fw-semibold">Description <span class="opacity-75 fw-normal">(optional)</span></label>
                             <textarea class="form-control-themed" id="complaintDesc" name="description" rows="3"
-                                placeholder="Describe the issue clearly..." required></textarea>
+                                placeholder="Describe the issue clearly..."></textarea>
                         </div>
                         <div class="mb-4">
-                            <label for="complaintProof" class="form-label small fw-semibold">Proof (photo)</label>
+                            <label for="complaintProof" class="form-label small fw-semibold">Proof photo <span class="opacity-75 fw-normal">(optional)</span></label>
                             <input type="file" class="form-control-themed" id="complaintProof" name="proof"
-                                accept="image/*" required>
+                                accept="image/*">
                         </div>
                         <div class="d-flex justify-content-end gap-2">
                             <a href="#" class="btn-rect-curved">Cancel</a>

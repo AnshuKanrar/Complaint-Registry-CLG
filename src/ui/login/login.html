@@ -43,3 +43,6 @@
 
 <!-- Snackbar (Material): slides up, stays ~4s, slides away. Shown only when dashboard.php adds body.login-failed. -->
 <div class="snackbar" role="alert" aria-live="assertive">Invalid username or password</div>
+
+<!-- Generic flash snackbar: shown when dashboard.php adds body.flash-msg, text filled from {{flash_msg}}. -->
+<div class="snackbar snackbar-flash" role="status" aria-live="polite">{{flash_msg}}</div>

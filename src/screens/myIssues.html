@@ -156,10 +156,25 @@
             line-height: 1.3;
         }
 
+        .issue-title.is-finished {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
         .issue-description {
             font-size: 0.96rem;
             line-height: 1.55;
             opacity: 0.9;
+        }
+
+        .issue-timeline {
+            list-style: none;
+            border-left: 2px solid rgba(80, 75, 56, 0.2);
+            padding-left: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            font-size: 0.82rem;
         }
 
         .issue-footer {
@@ -173,6 +188,17 @@
             /* CHANGE: let footer items wrap on small screens */
             flex-wrap: wrap;
             gap: 0.5rem;
+        }
+
+        .btn-delete {
+            padding: 0.3rem 0.75rem;
+            font-size: 0.78rem;
+        }
+
+        .flash-banner {
+            padding: 0.7rem 1rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.9rem;
         }
 
         /* CHANGE: phone spacing */
@@ -211,7 +237,7 @@
         </a>
 
         <!-- 1. Emergency Icon -> Redirects to emergency.html -->
-        <a href="emergency.html" class="btn-square-curved dock-item dock-emergency"
+        <a href="emergency.php" class="btn-square-curved dock-item dock-emergency"
             data-tooltip="Emergency" aria-label="Emergency">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -222,7 +248,7 @@
         </a>
 
         <!-- 2. Personal Issues Icon -> Redirects to myIssues.html -->
-        <a href="myIssues.html" class="btn-square-curved dock-item"
+        <a href="myIssues.php" class="btn-square-curved dock-item"
             data-tooltip="Personal Issues" aria-label="Personal Issues">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -273,89 +299,16 @@
                 <h1 class="font1">My issues</h1>
                 <p>History and current resolution status of complaints submitted by you.</p>
             </div>
-            <!-- Total count badge (PHP team can echo count($myIssues) here) -->
+            <!-- Total count badge -->
             <div class="theme-list issue-counter font3">
-                Total Filed: 3
+                Total Filed: {{count}}
             </div>
         </div>
 
+        {{flash}}
+
         <div class="issues-list">
-
-            <!-- 
-              PHP TEAM NOTE: 
-              Query issues filtered strictly by the logged-in user's ID (WHERE user_id = $_SESSION['user_id']).
-              Loop through $myIssues below:
-              <?php foreach($myIssues as $issue): ?>
-            -->
-
-            <!-- Sample Issue 1: Pending -->
-            <article class="issue-card theme-list">
-                <div class="issue-top-row">
-                    <div class="issue-meta font3">
-                        <span>#CMP-1042</span>
-                        <span>•</span>
-                        <span class="category-tag">Electrical</span>
-                    </div>
-                    <span class="status-badge status-pending font3">Pending</span>
-                </div>
-                
-                <h2 class="issue-title font1">Ceiling fan regulator not working in Room 312</h2>
-                <p class="issue-description">
-                    The speed regulator is stuck at maximum speed and makes a sparking sound when adjusted. Needs replacement.
-                </p>
-
-                <div class="issue-footer font3">
-                    <span>Filed on: 12 Nov 2026</span>
-                    <span>Location: Hall-3, I-Block, 3rd Floor</span>
-                </div>
-            </article>
-
-            <!-- Sample Issue 2: In Progress -->
-            <article class="issue-card theme-list">
-                <div class="issue-top-row">
-                    <div class="issue-meta font3">
-                        <span>#CMP-1019</span>
-                        <span>•</span>
-                        <span class="category-tag">Internet / Wi-Fi</span>
-                    </div>
-                    <span class="status-badge status-progress font3">In Progress</span>
-                </div>
-                
-                <h2 class="issue-title font1">Frequent packet loss on 3rd Floor Wing-A Access Point</h2>
-                <p class="issue-description">
-                    Wi-Fi disconnects every 10 minutes during evening hours despite full signal bars.
-                </p>
-
-                <div class="issue-footer font3">
-                    <span>Filed on: 05 Nov 2026</span>
-                    <span>Location: Hall-3, I-Block, 3rd Floor</span>
-                </div>
-            </article>
-
-            <!-- Sample Issue 3: Resolved -->
-            <article class="issue-card theme-list">
-                <div class="issue-top-row">
-                    <div class="issue-meta font3">
-                        <span>#CMP-0984</span>
-                        <span>•</span>
-                        <span class="category-tag">Plumbing</span>
-                    </div>
-                    <span class="status-badge status-resolved font3">Resolved</span>
-                </div>
-                
-                <h2 class="issue-title font1">Leaking washbasin tap in common washroom</h2>
-                <p class="issue-description">
-                    Continuous water leakage from the second tap near the corridor entrance.
-                </p>
-
-                <div class="issue-footer font3">
-                    <span>Filed on: 24 Oct 2026</span>
-                    <span>Resolved on: 26 Oct 2026</span>
-                </div>
-            </article>
-
-            <!-- <?php endforeach; ?> -->
-
+            {{issues}}
         </div>
 
     </main>
