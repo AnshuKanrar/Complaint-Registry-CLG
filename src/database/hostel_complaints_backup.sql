@@ -628,7 +628,7 @@ SET character_set_client = utf8;
 /*!50001 CREATE VIEW `v_user_access` AS SELECT
  1 AS `user_id`,
   1 AS `email`,
-  1 AS `full_name`,
+  1 AS `full_name`, 
   1 AS `is_active`,
   1 AS `role`,
   1 AS `hostel_id`,

@@ -1,0 +1,136 @@
+/* CHANGE: new shared file. The dock styles used to live only in dashboard.html's <style>,
+   so emergency.html and myIssues.html rendered an unstyled dock. Now all 3 pages link this. */
+
+/* Left Floating Dock */
+.left-dock {
+  position: fixed;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1025;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem;
+  border-radius: 16px;
+  border: 1px solid rgba(80, 75, 56, 0.25);
+  box-shadow: 0 8px 24px rgba(80, 75, 56, 0.16);
+}
+
+.left-dock .dock-item {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  position: relative;
+}
+
+.left-dock .dock-item:hover {
+  transform: translateX(2px) scale(1.05);
+}
+
+/* Pure-CSS Hover Tooltips for Dock Icons */
+.left-dock .dock-item::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  background-color: var(--accent-highlight);
+  color: var(--text-on-dark);
+  font-family: var(--font-2);
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 4px 12px rgba(80, 75, 56, 0.2);
+}
+
+.left-dock .dock-item:hover::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Emergency Dock Icon Emphasis */
+.dock-emergency {
+  background-color: #8b261d;
+  color: var(--text-on-dark);
+  border-color: #6e1c15;
+}
+
+.dock-emergency:hover {
+  background-color: #731e16;
+  color: var(--text-on-dark);
+  border-color: #5a150f;
+}
+
+/* Notification Dock Toggle States (needs <input id="notifToggle"> before the dock) */
+.dock-notif .icon-notif-on,
+.dock-notif .icon-notif-off {
+  display: none;
+}
+
+#notifToggle:checked ~ .left-dock .dock-notif {
+  background-color: var(--accent-highlight);
+  color: var(--text-on-dark);
+  border-color: var(--accent-highlight);
+}
+
+#notifToggle:checked ~ .left-dock .dock-notif:hover {
+  opacity: 0.92;
+}
+
+#notifToggle:checked ~ .left-dock .dock-notif .icon-notif-on {
+  display: block;
+}
+
+#notifToggle:not(:checked) ~ .left-dock .dock-notif .icon-notif-off {
+  display: block;
+  opacity: 0.65;
+}
+
+/* CHANGE: tablets/small laptops - the fixed dock (~80px) overlapped centered content,
+   so push <main> right to clear it. */
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  body main {
+    padding-left: 5.5rem !important;
+  }
+}
+
+/* Mobile: dock becomes a bottom bar */
+@media (max-width: 767.98px) {
+  /* CHANGE: moved here from dashboard.html so every page reserves room for the bottom dock */
+  body {
+    padding-bottom: 72px;
+  }
+
+  .left-dock {
+    left: 50%;
+    top: auto;
+    bottom: 0.85rem;
+    transform: translateX(-50%);
+    flex-direction: row;
+    padding: 0.45rem 0.75rem;
+    /* CHANGE: keep the bar inside very narrow screens */
+    max-width: calc(100vw - 1rem);
+  }
+
+  .left-dock .dock-item:hover {
+    transform: translateY(-2px) scale(1.05);
+  }
+
+  .left-dock .dock-item::after {
+    left: 50%;
+    top: auto;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%);
+  }
+
+  .left-dock .dock-item:hover::after {
+    transform: translateX(-50%);
+  }
+}

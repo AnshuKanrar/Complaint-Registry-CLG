@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="../ui/colors.css">
     <link rel="stylesheet" href="../ui/typography.css">
     <link rel="stylesheet" href="../ui/buttons.css">
+    <!-- CHANGE: dock.css was missing, so the left dock + notification bell were unstyled on this page -->
+    <link rel="stylesheet" href="../ui/dock.css">
 
     <style>
         * {
@@ -57,18 +59,7 @@
             padding: 0 1.5rem;
             flex: 1;
         }
-        .left-dock {
-            position: fixed;
-            left: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-            padding: 0.75rem;
-            border-radius: 12px;
-            z-index: 1000;
-        }
+        /* CHANGE: .left-dock moved to ../ui/dock.css */
         /* Header & Summary Bar */
         .page-header {
             display: flex;
@@ -82,7 +73,8 @@
         }
 
         .page-header h1 {
-            font-size: 2.1rem;
+            /* CHANGE: fluid heading size instead of fixed 2.1rem */
+            font-size: clamp(1.6rem, 5vw, 2.1rem);
             margin-bottom: 0.25rem;
         }
 
@@ -178,13 +170,38 @@
             border-top: 1px solid rgba(80, 75, 56, 0.15);
             font-size: 0.85rem;
             opacity: 0.8;
+            /* CHANGE: let footer items wrap on small screens */
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        /* CHANGE: phone spacing */
+        @media (max-width: 575.98px) {
+            .navbar {
+                padding: 0.75rem 1rem;
+            }
+
+            .main-container {
+                padding: 0 1rem;
+                margin: 1.25rem auto;
+            }
+
+            .issue-card {
+                padding: 1.1rem;
+            }
+
+            .issue-title {
+                font-size: 1.15rem;
+            }
         }
     </style>
 </head>
 <body class="theme-bg font2">
+    <!-- CHANGE: notifToggle checkbox was missing here, so the bell icon never showed. Must sit before .left-dock. -->
+    <input type="checkbox" id="notifToggle" hidden checked>
     <nav class="left-dock theme-navbar" aria-label="Quick Action Dock">
-        <!-- 0. Home Icon -> Redirects to dashboard.html -->
-        <a href="dashboard.html" class="btn-square-curved dock-item"
+        <!-- 0. Home Icon -> Redirects to dashboard.php -->
+        <a href="dashboard.php" class="btn-square-curved dock-item"
             data-tooltip="Home / Dashboard" aria-label="Home">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -237,7 +254,7 @@
     <!-- Navigation Bar -->
     <nav class="navbar theme-navbar">
         <div class="navbar-left">
-            <a href="dashboard.html" class="navbar-brand font1">Complaint Box</a>
+            <a href="dashboard.php" class="navbar-brand font1">Complaint Box</a>
         </div>
 
         <div class="btn-search-bar">

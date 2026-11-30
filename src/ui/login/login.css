@@ -1,0 +1,136 @@
+/* Login popup card. Relies on colors.css / buttons.css / typography.css being loaded by the page. */
+
+.login-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(36, 59, 49, 0.55);
+  z-index: 1060;
+}
+
+.login-overlay:target {
+  display: flex;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(36, 59, 49, 0.25);
+}
+
+.login-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.5rem;
+}
+
+.login-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.5rem;
+}
+
+.login-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.login-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--font-2);
+  font-size: 0.9rem;
+  color: var(--accent-highlight);
+  background-color: var(--bg-main);
+  border: 1px solid rgba(36, 59, 49, 0.3);
+  border-radius: 8px;
+}
+
+.login-input:focus {
+  outline: 2px solid rgba(36, 59, 49, 0.25);
+  border-color: var(--accent-highlight);
+}
+
+.login-submit {
+  margin-top: 1.25rem;
+  width: 100%;
+  padding: 0.55rem;
+}
+
+/* Material snackbar (error): fixed bottom-center, elevation 6, flat red, no gradient */
+.snackbar {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 1100;
+  display: none;
+  min-width: min(344px, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  padding: 0.875rem 1rem;
+  font-family: var(--font-2);
+  font-size: 0.9rem;
+  color: #fff;
+  background-color: #b3261e;
+  border-radius: 4px;
+  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);
+}
+
+body.login-failed .snackbar {
+  display: block;
+  animation: snackbar-life 4.5s ease forwards;
+}
+
+@keyframes snackbar-life {
+  0%   { opacity: 0; transform: translate(-50%, 100%); }
+  7%   { opacity: 1; transform: translate(-50%, 0); }
+  90%  { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 100%); visibility: hidden; }
+}
+
+/* Password field with show/hide eye button */
+.login-password {
+  position: relative;
+}
+
+.login-password .login-input {
+  padding-right: 2.5rem;
+}
+
+.login-eye {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--accent-highlight);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.login-eye:hover {
+  background-color: var(--bg-hover);
+}
+
+.login-eye .eye-off,
+.login-eye.is-shown .eye-open {
+  display: none;
+}
+
+.login-eye.is-shown .eye-off {
+  display: block;
+}
