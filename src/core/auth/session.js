@@ -46,6 +46,8 @@
         } else {
             document.body.classList.remove('is-logged-in');
         }
+
+        document.dispatchEvent(new CustomEvent('cb:session-ready', { detail: data }));
     }
 
     async function refreshSession() {

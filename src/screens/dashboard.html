@@ -441,13 +441,13 @@
         <!-- Center/Right Controls: Circular Search Bar + Notification Button + Auth Action -->
         <div class="d-flex align-items-center gap-2 ms-auto">
             <!-- Circular Search Bar (from buttons.css) -->
-            <form class="btn-search-bar" role="search" action="#" method="get">
+            <form class="btn-search-bar" id="searchForm" role="search" action="#" method="get">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="search" name="q" placeholder="Search complaints, hostels, or status..." aria-label="Search">
+                <input type="search" id="searchInput" name="q" placeholder="Search complaints, hostels, or status..." aria-label="Search">
             </form>
 
             <!-- Notification Button on the right side of Search Bar -->
@@ -696,11 +696,29 @@
                     <a href="#" class="btn-circle" aria-label="Close modal">&times;</a>
                 </div>
                 <div class="p-4">
-                    <form id="addComplaintForm" action="#" method="post" enctype="multipart/form-data">
+                    <form id="addComplaintForm" action="../../backend/api/complaints_create.php" method="post" enctype="multipart/form-data">
+                        <div id="addComplaintFeedback" class="small mb-3 d-none" role="alert"></div>
+                        <div class="mb-3">
+                            <label for="complaintHostel" class="form-label small fw-semibold">Hostel</label>
+                            <select class="form-control-themed" id="complaintHostel" name="hostel_id" required>
+                                <option value="">Loading hostels...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="complaintCategory" class="form-label small fw-semibold">Category</label>
+                            <select class="form-control-themed" id="complaintCategory" name="category_id" required>
+                                <option value="">Loading categories...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="complaintRoom" id="complaintRoomLabel" class="form-label small fw-semibold">Room Number</label>
+                            <input type="text" class="form-control-themed" id="complaintRoom" name="room_no"
+                                maxlength="10" placeholder="e.g. 204">
+                        </div>
                         <div class="mb-3">
                             <label for="complaintTitle" class="form-label small fw-semibold">Title</label>
                             <input type="text" class="form-control-themed" id="complaintTitle" name="title"
-                                placeholder="e.g. Water Leakage in Room 204" required>
+                                maxlength="150" placeholder="e.g. Water Leakage in Room 204" required>
                         </div>
                         <div class="mb-3">
                             <label for="complaintDesc" class="form-label small fw-semibold">Description</label>
@@ -708,9 +726,9 @@
                                 placeholder="Describe the issue clearly..." required></textarea>
                         </div>
                         <div class="mb-4">
-                            <label for="complaintProof" class="form-label small fw-semibold">Proof (photo)</label>
+                            <label for="complaintProof" class="form-label small fw-semibold">Proof (JPEG/PNG photo)</label>
                             <input type="file" class="form-control-themed" id="complaintProof" name="proof"
-                                accept="image/*" required>
+                                accept="image/jpeg,image/png" required>
                         </div>
                         <div class="d-flex justify-content-end gap-2">
                             <a href="#" class="btn-rect-curved">Cancel</a>
@@ -775,6 +793,7 @@
     </div>
 
     <script src="../core/auth/session.js"></script>
+    <script src="../core/backend/dashboard.js"></script>
 </body>
 
 </html>
