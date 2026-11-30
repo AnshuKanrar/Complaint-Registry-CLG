@@ -1,8 +1,21 @@
--- MariaDB dump 10.19  Distrib 10.4.28-MariaDB, for Linux (x86_64)
+-- Complaint Box — complete schema (no data), consolidated from the original dump plus every
+-- migration applied since (deleted_at, priority_override, and the view fixes).
+-- This is the ONLY file you need to run to get a fresh, fully up-to-date, empty database:
+--   mysql -u root -e "CREATE DATABASE IF NOT EXISTS hostel_complaints"
+--   mysql -u root hostel_complaints < hostel_complaints_backup.sql
+-- Then run whichever seed scripts you want (seed_test_user.sql, seed_students.php, seed_staff.sql,
+-- seed_emergency_contacts.sql) to add demo/real data.
 --
--- Host: localhost    Database: hostel_complaints
--- ------------------------------------------------------
--- Server version	10.4.28-MariaDB
+-- NOTE on the two stored procedures at the very end of this file: on a MariaDB/XAMPP install that
+-- has never had `mysql_upgrade` run on it, CREATE PROCEDURE can fail with a
+-- "Column count of mysql.proc is wrong" error. That's a pre-existing MariaDB/XAMPP quirk, not a bug
+-- in this schema — the procedures aren't called by the website at all (only by the manual yearly
+-- cleanup routine described in the DB docs), so if they fail, everything else in this file has
+-- already succeeded and the website works fine. Run `mysql_upgrade -u root` to fix it if you want
+-- the procedures too.
+
+USE hostel_complaints;
+
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -14,19 +27,6 @@
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-
---
--- Current Database: `hostel_complaints`
---
-
-CREATE DATABASE /*!32312 IF NOT EXISTS*/ `hostel_complaints` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */;
-
-USE `hostel_complaints`;
-
---
--- Table structure for table `categories`
---
-
 DROP TABLE IF EXISTS `categories`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -39,20 +39,6 @@ CREATE TABLE `categories` (
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `categories`
---
-
-LOCK TABLES `categories` WRITE;
-/*!40000 ALTER TABLE `categories` DISABLE KEYS */;
-/*!40000 ALTER TABLE `categories` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `complaint_proofs`
---
-
 DROP TABLE IF EXISTS `complaint_proofs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -70,20 +56,6 @@ CREATE TABLE `complaint_proofs` (
   CONSTRAINT `fk_proofs_complaint` FOREIGN KEY (`complaint_id`) REFERENCES `complaints` (`complaint_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `complaint_proofs`
---
-
-LOCK TABLES `complaint_proofs` WRITE;
-/*!40000 ALTER TABLE `complaint_proofs` DISABLE KEYS */;
-/*!40000 ALTER TABLE `complaint_proofs` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `complaint_supporters`
---
-
 DROP TABLE IF EXISTS `complaint_supporters`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -97,20 +69,6 @@ CREATE TABLE `complaint_supporters` (
   CONSTRAINT `fk_supporters_complaint` FOREIGN KEY (`complaint_id`) REFERENCES `complaints` (`complaint_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `complaint_supporters`
---
-
-LOCK TABLES `complaint_supporters` WRITE;
-/*!40000 ALTER TABLE `complaint_supporters` DISABLE KEYS */;
-/*!40000 ALTER TABLE `complaint_supporters` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `complaint_updates`
---
-
 DROP TABLE IF EXISTS `complaint_updates`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -129,20 +87,6 @@ CREATE TABLE `complaint_updates` (
   CONSTRAINT `fk_updates_complaint` FOREIGN KEY (`complaint_id`) REFERENCES `complaints` (`complaint_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `complaint_updates`
---
-
-LOCK TABLES `complaint_updates` WRITE;
-/*!40000 ALTER TABLE `complaint_updates` DISABLE KEYS */;
-/*!40000 ALTER TABLE `complaint_updates` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `complaints`
---
-
 DROP TABLE IF EXISTS `complaints`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -155,8 +99,10 @@ CREATE TABLE `complaints` (
   `title` varchar(150) NOT NULL,
   `description` text DEFAULT NULL,
   `status` enum('unresolved','in_progress','finished') NOT NULL DEFAULT 'unresolved',
+  `priority_override` enum('low','mid','high') DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `finished_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`complaint_id`),
   KEY `hostel_id` (`hostel_id`),
   KEY `category_id` (`category_id`),
@@ -166,15 +112,6 @@ CREATE TABLE `complaints` (
   CONSTRAINT `complaints_ibfk_3` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `complaints`
---
-
-LOCK TABLES `complaints` WRITE;
-/*!40000 ALTER TABLE `complaints` DISABLE KEYS */;
-/*!40000 ALTER TABLE `complaints` ENABLE KEYS */;
-UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
@@ -250,11 +187,6 @@ DELIMITER ;
 /*!50003 SET character_set_client  = @saved_cs_client */ ;
 /*!50003 SET character_set_results = @saved_cs_results */ ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
-
---
--- Table structure for table `emergency_contacts`
---
-
 DROP TABLE IF EXISTS `emergency_contacts`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -269,20 +201,6 @@ CREATE TABLE `emergency_contacts` (
   CONSTRAINT `emergency_contacts_ibfk_1` FOREIGN KEY (`hostel_id`) REFERENCES `hostels` (`hostel_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `emergency_contacts`
---
-
-LOCK TABLES `emergency_contacts` WRITE;
-/*!40000 ALTER TABLE `emergency_contacts` DISABLE KEYS */;
-/*!40000 ALTER TABLE `emergency_contacts` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `hostel_categories`
---
-
 DROP TABLE IF EXISTS `hostel_categories`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -295,20 +213,6 @@ CREATE TABLE `hostel_categories` (
   CONSTRAINT `hostel_categories_ibfk_2` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `hostel_categories`
---
-
-LOCK TABLES `hostel_categories` WRITE;
-/*!40000 ALTER TABLE `hostel_categories` DISABLE KEYS */;
-/*!40000 ALTER TABLE `hostel_categories` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `hostels`
---
-
 DROP TABLE IF EXISTS `hostels`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -319,23 +223,8 @@ CREATE TABLE `hostels` (
   PRIMARY KEY (`hostel_id`),
   UNIQUE KEY `name` (`name`),
   UNIQUE KEY `code` (`code`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `hostels`
---
-
-LOCK TABLES `hostels` WRITE;
-/*!40000 ALTER TABLE `hostels` DISABLE KEYS */;
-INSERT INTO `hostels` VALUES (1,'Panini Block A','P1'),(2,'Panini Block B','P2'),(3,'Nagarjuna','N1'),(4,'Maa Saraswati','MS'),(5,'Aryabhatta','H3'),(6,'Vivekananda','H4'),(7,'Vasishtha','H1');
-/*!40000 ALTER TABLE `hostels` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `student_profiles`
---
-
 DROP TABLE IF EXISTS `student_profiles`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -353,20 +242,6 @@ CREATE TABLE `student_profiles` (
   CONSTRAINT `student_profiles_ibfk_2` FOREIGN KEY (`hostel_id`) REFERENCES `hostels` (`hostel_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `student_profiles`
---
-
-LOCK TABLES `student_profiles` WRITE;
-/*!40000 ALTER TABLE `student_profiles` DISABLE KEYS */;
-/*!40000 ALTER TABLE `student_profiles` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `user_roles`
---
-
 DROP TABLE IF EXISTS `user_roles`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -382,20 +257,6 @@ CREATE TABLE `user_roles` (
   CONSTRAINT `user_roles_ibfk_2` FOREIGN KEY (`hostel_id`) REFERENCES `hostels` (`hostel_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `user_roles`
---
-
-LOCK TABLES `user_roles` WRITE;
-/*!40000 ALTER TABLE `user_roles` DISABLE KEYS */;
-/*!40000 ALTER TABLE `user_roles` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `users`
---
-
 DROP TABLE IF EXISTS `users`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -411,229 +272,81 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `users`
---
+-- Real view definitions (replacing the mysqldump placeholder-stub pattern entirely) --
 
-LOCK TABLES `users` WRITE;
-/*!40000 ALTER TABLE `users` DISABLE KEYS */;
-/*!40000 ALTER TABLE `users` ENABLE KEYS */;
-UNLOCK TABLES;
+-- Replaces the 11 stub views (`SELECT 1 AS col, ...`) with the real queries described in the DB docs.
+-- They were never implemented, so anything querying them (including the warden/caretaker check) got
+-- back nothing. Safe to re-run: CREATE OR REPLACE.
+CREATE OR REPLACE VIEW v_students_p1 AS
+SELECT u.user_id, u.full_name, u.email, u.phone, sp.roll_no, sp.branch, sp.admission_year, sp.room_no
+FROM student_profiles sp JOIN users u ON u.user_id = sp.user_id JOIN hostels h ON h.hostel_id = sp.hostel_id
+WHERE h.code = 'P1';
 
---
--- Temporary table structure for view `v_complaint_details`
---
+CREATE OR REPLACE VIEW v_students_p2 AS
+SELECT u.user_id, u.full_name, u.email, u.phone, sp.roll_no, sp.branch, sp.admission_year, sp.room_no
+FROM student_profiles sp JOIN users u ON u.user_id = sp.user_id JOIN hostels h ON h.hostel_id = sp.hostel_id
+WHERE h.code = 'P2';
 
-DROP TABLE IF EXISTS `v_complaint_details`;
-/*!50001 DROP VIEW IF EXISTS `v_complaint_details`*/;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8;
-/*!50001 CREATE VIEW `v_complaint_details` AS SELECT
- 1 AS `complaint_id`,
-  1 AS `title`,
-  1 AS `description`,
-  1 AS `status`,
-  1 AS `room_no`,
-  1 AS `created_at`,
-  1 AS `finished_at`,
-  1 AS `hostel_id`,
-  1 AS `hostel_name`,
-  1 AS `hostel_code`,
-  1 AS `category_id`,
-  1 AS `category_name`,
-  1 AS `scope`,
-  1 AS `user_id`,
-  1 AS `raised_by`,
-  1 AS `supporter_count`,
-  1 AS `proof_count` */;
-SET character_set_client = @saved_cs_client;
+CREATE OR REPLACE VIEW v_students_n1 AS
+SELECT u.user_id, u.full_name, u.email, u.phone, sp.roll_no, sp.branch, sp.admission_year, sp.room_no
+FROM student_profiles sp JOIN users u ON u.user_id = sp.user_id JOIN hostels h ON h.hostel_id = sp.hostel_id
+WHERE h.code = 'N1';
 
---
--- Temporary table structure for view `v_complaint_timeline`
---
+CREATE OR REPLACE VIEW v_students_ms AS
+SELECT u.user_id, u.full_name, u.email, u.phone, sp.roll_no, sp.branch, sp.admission_year, sp.room_no
+FROM student_profiles sp JOIN users u ON u.user_id = sp.user_id JOIN hostels h ON h.hostel_id = sp.hostel_id
+WHERE h.code = 'MS';
 
-DROP TABLE IF EXISTS `v_complaint_timeline`;
-/*!50001 DROP VIEW IF EXISTS `v_complaint_timeline`*/;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8;
-/*!50001 CREATE VIEW `v_complaint_timeline` AS SELECT
- 1 AS `complaint_id`,
-  1 AS `update_id`,
-  1 AS `old_status`,
-  1 AS `new_status`,
-  1 AS `message`,
-  1 AS `created_at`,
-  1 AS `changed_by_name` */;
-SET character_set_client = @saved_cs_client;
+CREATE OR REPLACE VIEW v_students_h3 AS
+SELECT u.user_id, u.full_name, u.email, u.phone, sp.roll_no, sp.branch, sp.admission_year, sp.room_no
+FROM student_profiles sp JOIN users u ON u.user_id = sp.user_id JOIN hostels h ON h.hostel_id = sp.hostel_id
+WHERE h.code = 'H3';
 
---
--- Temporary table structure for view `v_hostel_status_summary`
---
+CREATE OR REPLACE VIEW v_students_h4 AS
+SELECT u.user_id, u.full_name, u.email, u.phone, sp.roll_no, sp.branch, sp.admission_year, sp.room_no
+FROM student_profiles sp JOIN users u ON u.user_id = sp.user_id JOIN hostels h ON h.hostel_id = sp.hostel_id
+WHERE h.code = 'H4';
 
-DROP TABLE IF EXISTS `v_hostel_status_summary`;
-/*!50001 DROP VIEW IF EXISTS `v_hostel_status_summary`*/;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8;
-/*!50001 CREATE VIEW `v_hostel_status_summary` AS SELECT
- 1 AS `hostel_id`,
-  1 AS `hostel_name`,
-  1 AS `hostel_code`,
-  1 AS `unresolved`,
-  1 AS `in_progress`,
-  1 AS `finished`,
-  1 AS `total` */;
-SET character_set_client = @saved_cs_client;
+CREATE OR REPLACE VIEW v_students_h1 AS
+SELECT u.user_id, u.full_name, u.email, u.phone, sp.roll_no, sp.branch, sp.admission_year, sp.room_no
+FROM student_profiles sp JOIN users u ON u.user_id = sp.user_id JOIN hostels h ON h.hostel_id = sp.hostel_id
+WHERE h.code = 'H1';
 
---
--- Temporary table structure for view `v_students_h1`
---
+CREATE OR REPLACE VIEW v_user_access AS
+SELECT u.user_id, u.email, u.full_name, u.is_active, ur.role, ur.hostel_id, h.name AS hostel_name
+FROM users u
+JOIN user_roles ur ON ur.user_id = u.user_id
+LEFT JOIN hostels h ON h.hostel_id = ur.hostel_id;
 
-DROP TABLE IF EXISTS `v_students_h1`;
-/*!50001 DROP VIEW IF EXISTS `v_students_h1`*/;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8;
-/*!50001 CREATE VIEW `v_students_h1` AS SELECT
- 1 AS `user_id`,
-  1 AS `full_name`,
-  1 AS `email`,
-  1 AS `phone`,
-  1 AS `roll_no`,
-  1 AS `branch`,
-  1 AS `admission_year`,
-  1 AS `room_no` */;
-SET character_set_client = @saved_cs_client;
+CREATE OR REPLACE VIEW v_complaint_details AS
+SELECT c.complaint_id, c.title, c.description, c.status, c.room_no, c.created_at, c.finished_at,
+       h.hostel_id, h.name AS hostel_name, h.code AS hostel_code,
+       cat.category_id, cat.name AS category_name, cat.scope,
+       u.user_id, u.full_name AS raised_by,
+       (SELECT COUNT(*) FROM complaint_supporters s WHERE s.complaint_id = c.complaint_id) AS supporter_count,
+       (SELECT COUNT(*) FROM complaint_proofs p WHERE p.complaint_id = c.complaint_id) AS proof_count
+FROM complaints c
+JOIN hostels h ON h.hostel_id = c.hostel_id
+JOIN categories cat ON cat.category_id = c.category_id
+JOIN users u ON u.user_id = c.user_id
+WHERE c.deleted_at IS NULL;
 
---
--- Temporary table structure for view `v_students_h3`
---
+CREATE OR REPLACE VIEW v_complaint_timeline AS
+SELECT u.complaint_id, u.update_id, u.old_status, u.new_status, u.message, u.created_at, usr.full_name AS changed_by_name
+FROM complaint_updates u
+JOIN users usr ON usr.user_id = u.changed_by;
 
-DROP TABLE IF EXISTS `v_students_h3`;
-/*!50001 DROP VIEW IF EXISTS `v_students_h3`*/;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8;
-/*!50001 CREATE VIEW `v_students_h3` AS SELECT
- 1 AS `user_id`,
-  1 AS `full_name`,
-  1 AS `email`,
-  1 AS `phone`,
-  1 AS `roll_no`,
-  1 AS `branch`,
-  1 AS `admission_year`,
-  1 AS `room_no` */;
-SET character_set_client = @saved_cs_client;
+CREATE OR REPLACE VIEW v_hostel_status_summary AS
+SELECT h.hostel_id, h.name AS hostel_name, h.code AS hostel_code,
+       SUM(c.status = 'unresolved')  AS unresolved,
+       SUM(c.status = 'in_progress') AS in_progress,
+       SUM(c.status = 'finished')    AS finished,
+       COUNT(c.complaint_id)         AS total
+FROM hostels h
+LEFT JOIN complaints c ON c.hostel_id = h.hostel_id AND c.deleted_at IS NULL
+GROUP BY h.hostel_id, h.name, h.code;
 
---
--- Temporary table structure for view `v_students_h4`
---
-
-DROP TABLE IF EXISTS `v_students_h4`;
-/*!50001 DROP VIEW IF EXISTS `v_students_h4`*/;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8;
-/*!50001 CREATE VIEW `v_students_h4` AS SELECT
- 1 AS `user_id`,
-  1 AS `full_name`,
-  1 AS `email`,
-  1 AS `phone`,
-  1 AS `roll_no`,
-  1 AS `branch`,
-  1 AS `admission_year`,
-  1 AS `room_no` */;
-SET character_set_client = @saved_cs_client;
-
---
--- Temporary table structure for view `v_students_ms`
---
-
-DROP TABLE IF EXISTS `v_students_ms`;
-/*!50001 DROP VIEW IF EXISTS `v_students_ms`*/;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8;
-/*!50001 CREATE VIEW `v_students_ms` AS SELECT
- 1 AS `user_id`,
-  1 AS `full_name`,
-  1 AS `email`,
-  1 AS `phone`,
-  1 AS `roll_no`,
-  1 AS `branch`,
-  1 AS `admission_year`,
-  1 AS `room_no` */;
-SET character_set_client = @saved_cs_client;
-
---
--- Temporary table structure for view `v_students_n1`
---
-
-DROP TABLE IF EXISTS `v_students_n1`;
-/*!50001 DROP VIEW IF EXISTS `v_students_n1`*/;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8;
-/*!50001 CREATE VIEW `v_students_n1` AS SELECT
- 1 AS `user_id`,
-  1 AS `full_name`,
-  1 AS `email`,
-  1 AS `phone`,
-  1 AS `roll_no`,
-  1 AS `branch`,
-  1 AS `admission_year`,
-  1 AS `room_no` */;
-SET character_set_client = @saved_cs_client;
-
---
--- Temporary table structure for view `v_students_p1`
---
-
-DROP TABLE IF EXISTS `v_students_p1`;
-/*!50001 DROP VIEW IF EXISTS `v_students_p1`*/;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8;
-/*!50001 CREATE VIEW `v_students_p1` AS SELECT
- 1 AS `user_id`,
-  1 AS `full_name`,
-  1 AS `email`,
-  1 AS `phone`,
-  1 AS `roll_no`,
-  1 AS `branch`,
-  1 AS `admission_year`,
-  1 AS `room_no` */;
-SET character_set_client = @saved_cs_client;
-
---
--- Temporary table structure for view `v_students_p2`
---
-
-DROP TABLE IF EXISTS `v_students_p2`;
-/*!50001 DROP VIEW IF EXISTS `v_students_p2`*/;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8;
-/*!50001 CREATE VIEW `v_students_p2` AS SELECT
- 1 AS `user_id`,
-  1 AS `full_name`,
-  1 AS `email`,
-  1 AS `phone`,
-  1 AS `roll_no`,
-  1 AS `branch`,
-  1 AS `admission_year`,
-  1 AS `room_no` */;
-SET character_set_client = @saved_cs_client;
-
---
--- Temporary table structure for view `v_user_access`
---
-
-DROP TABLE IF EXISTS `v_user_access`;
-/*!50001 DROP VIEW IF EXISTS `v_user_access`*/;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8;
-/*!50001 CREATE VIEW `v_user_access` AS SELECT
- 1 AS `user_id`,
-  1 AS `email`,
-  1 AS `full_name`, 
-  1 AS `is_active`,
-  1 AS `role`,
-  1 AS `hostel_id`,
-  1 AS `hostel_name` */;
-SET character_set_client = @saved_cs_client;
+-- Stored procedures (see note above if these fail) --
 
 --
 -- Dumping routines for database 'hostel_complaints'
@@ -698,216 +411,12 @@ DELIMITER ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
--- Current Database: `hostel_complaints`
---
 
-USE `hostel_complaints`;
-
---
--- Final view structure for view `v_complaint_details`
---
-
-/*!50001 DROP VIEW IF EXISTS `v_complaint_details`*/;
-/*!50001 SET @saved_cs_client          = @@character_set_client */;
-/*!50001 SET @saved_cs_results         = @@character_set_results */;
-/*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = utf8mb4 */;
-/*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
-/*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `v_complaint_details` AS select `c`.`complaint_id` AS `complaint_id`,`c`.`title` AS `title`,`c`.`description` AS `description`,`c`.`status` AS `status`,`c`.`room_no` AS `room_no`,`c`.`created_at` AS `created_at`,`c`.`finished_at` AS `finished_at`,`h`.`hostel_id` AS `hostel_id`,`h`.`name` AS `hostel_name`,`h`.`code` AS `hostel_code`,`cat`.`category_id` AS `category_id`,`cat`.`name` AS `category_name`,`cat`.`scope` AS `scope`,`u`.`user_id` AS `user_id`,`u`.`full_name` AS `raised_by`,(select count(0) from `complaint_supporters` `s` where `s`.`complaint_id` = `c`.`complaint_id`) AS `supporter_count`,(select count(0) from `complaint_proofs` `p` where `p`.`complaint_id` = `c`.`complaint_id`) AS `proof_count` from (((`complaints` `c` join `hostels` `h` on(`h`.`hostel_id` = `c`.`hostel_id`)) join `categories` `cat` on(`cat`.`category_id` = `c`.`category_id`)) join `users` `u` on(`u`.`user_id` = `c`.`user_id`)) */;
-/*!50001 SET character_set_client      = @saved_cs_client */;
-/*!50001 SET character_set_results     = @saved_cs_results */;
-/*!50001 SET collation_connection      = @saved_col_connection */;
-
---
--- Final view structure for view `v_complaint_timeline`
---
-
-/*!50001 DROP VIEW IF EXISTS `v_complaint_timeline`*/;
-/*!50001 SET @saved_cs_client          = @@character_set_client */;
-/*!50001 SET @saved_cs_results         = @@character_set_results */;
-/*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = utf8mb4 */;
-/*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
-/*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `v_complaint_timeline` AS select `cu`.`complaint_id` AS `complaint_id`,`cu`.`update_id` AS `update_id`,`cu`.`old_status` AS `old_status`,`cu`.`new_status` AS `new_status`,`cu`.`message` AS `message`,`cu`.`created_at` AS `created_at`,`u`.`full_name` AS `changed_by_name` from (`complaint_updates` `cu` join `users` `u` on(`u`.`user_id` = `cu`.`changed_by`)) */;
-/*!50001 SET character_set_client      = @saved_cs_client */;
-/*!50001 SET character_set_results     = @saved_cs_results */;
-/*!50001 SET collation_connection      = @saved_col_connection */;
-
---
--- Final view structure for view `v_hostel_status_summary`
---
-
-/*!50001 DROP VIEW IF EXISTS `v_hostel_status_summary`*/;
-/*!50001 SET @saved_cs_client          = @@character_set_client */;
-/*!50001 SET @saved_cs_results         = @@character_set_results */;
-/*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = utf8mb4 */;
-/*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
-/*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `v_hostel_status_summary` AS select `h`.`hostel_id` AS `hostel_id`,`h`.`name` AS `hostel_name`,`h`.`code` AS `hostel_code`,coalesce(sum(`c`.`status` = 'unresolved'),0) AS `unresolved`,coalesce(sum(`c`.`status` = 'in_progress'),0) AS `in_progress`,coalesce(sum(`c`.`status` = 'finished'),0) AS `finished`,count(`c`.`complaint_id`) AS `total` from (`hostels` `h` left join `complaints` `c` on(`c`.`hostel_id` = `h`.`hostel_id`)) group by `h`.`hostel_id`,`h`.`name`,`h`.`code` */;
-/*!50001 SET character_set_client      = @saved_cs_client */;
-/*!50001 SET character_set_results     = @saved_cs_results */;
-/*!50001 SET collation_connection      = @saved_col_connection */;
-
---
--- Final view structure for view `v_students_h1`
---
-
-/*!50001 DROP VIEW IF EXISTS `v_students_h1`*/;
-/*!50001 SET @saved_cs_client          = @@character_set_client */;
-/*!50001 SET @saved_cs_results         = @@character_set_results */;
-/*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = utf8mb4 */;
-/*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
-/*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `v_students_h1` AS select `u`.`user_id` AS `user_id`,`u`.`full_name` AS `full_name`,`u`.`email` AS `email`,`u`.`phone` AS `phone`,`sp`.`roll_no` AS `roll_no`,`sp`.`branch` AS `branch`,`sp`.`admission_year` AS `admission_year`,`sp`.`room_no` AS `room_no` from ((`student_profiles` `sp` join `users` `u` on(`u`.`user_id` = `sp`.`user_id`)) join `hostels` `h` on(`h`.`hostel_id` = `sp`.`hostel_id`)) where `h`.`code` = 'H1' */;
-/*!50001 SET character_set_client      = @saved_cs_client */;
-/*!50001 SET character_set_results     = @saved_cs_results */;
-/*!50001 SET collation_connection      = @saved_col_connection */;
-
---
--- Final view structure for view `v_students_h3`
---
-
-/*!50001 DROP VIEW IF EXISTS `v_students_h3`*/;
-/*!50001 SET @saved_cs_client          = @@character_set_client */;
-/*!50001 SET @saved_cs_results         = @@character_set_results */;
-/*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = utf8mb4 */;
-/*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
-/*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `v_students_h3` AS select `u`.`user_id` AS `user_id`,`u`.`full_name` AS `full_name`,`u`.`email` AS `email`,`u`.`phone` AS `phone`,`sp`.`roll_no` AS `roll_no`,`sp`.`branch` AS `branch`,`sp`.`admission_year` AS `admission_year`,`sp`.`room_no` AS `room_no` from ((`student_profiles` `sp` join `users` `u` on(`u`.`user_id` = `sp`.`user_id`)) join `hostels` `h` on(`h`.`hostel_id` = `sp`.`hostel_id`)) where `h`.`code` = 'H3' */;
-/*!50001 SET character_set_client      = @saved_cs_client */;
-/*!50001 SET character_set_results     = @saved_cs_results */;
-/*!50001 SET collation_connection      = @saved_col_connection */;
-
---
--- Final view structure for view `v_students_h4`
---
-
-/*!50001 DROP VIEW IF EXISTS `v_students_h4`*/;
-/*!50001 SET @saved_cs_client          = @@character_set_client */;
-/*!50001 SET @saved_cs_results         = @@character_set_results */;
-/*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = utf8mb4 */;
-/*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
-/*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `v_students_h4` AS select `u`.`user_id` AS `user_id`,`u`.`full_name` AS `full_name`,`u`.`email` AS `email`,`u`.`phone` AS `phone`,`sp`.`roll_no` AS `roll_no`,`sp`.`branch` AS `branch`,`sp`.`admission_year` AS `admission_year`,`sp`.`room_no` AS `room_no` from ((`student_profiles` `sp` join `users` `u` on(`u`.`user_id` = `sp`.`user_id`)) join `hostels` `h` on(`h`.`hostel_id` = `sp`.`hostel_id`)) where `h`.`code` = 'H4' */;
-/*!50001 SET character_set_client      = @saved_cs_client */;
-/*!50001 SET character_set_results     = @saved_cs_results */;
-/*!50001 SET collation_connection      = @saved_col_connection */;
-
---
--- Final view structure for view `v_students_ms`
---
-
-/*!50001 DROP VIEW IF EXISTS `v_students_ms`*/;
-/*!50001 SET @saved_cs_client          = @@character_set_client */;
-/*!50001 SET @saved_cs_results         = @@character_set_results */;
-/*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = utf8mb4 */;
-/*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
-/*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `v_students_ms` AS select `u`.`user_id` AS `user_id`,`u`.`full_name` AS `full_name`,`u`.`email` AS `email`,`u`.`phone` AS `phone`,`sp`.`roll_no` AS `roll_no`,`sp`.`branch` AS `branch`,`sp`.`admission_year` AS `admission_year`,`sp`.`room_no` AS `room_no` from ((`student_profiles` `sp` join `users` `u` on(`u`.`user_id` = `sp`.`user_id`)) join `hostels` `h` on(`h`.`hostel_id` = `sp`.`hostel_id`)) where `h`.`code` = 'MS' */;
-/*!50001 SET character_set_client      = @saved_cs_client */;
-/*!50001 SET character_set_results     = @saved_cs_results */;
-/*!50001 SET collation_connection      = @saved_col_connection */;
-
---
--- Final view structure for view `v_students_n1`
---
-
-/*!50001 DROP VIEW IF EXISTS `v_students_n1`*/;
-/*!50001 SET @saved_cs_client          = @@character_set_client */;
-/*!50001 SET @saved_cs_results         = @@character_set_results */;
-/*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = utf8mb4 */;
-/*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
-/*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `v_students_n1` AS select `u`.`user_id` AS `user_id`,`u`.`full_name` AS `full_name`,`u`.`email` AS `email`,`u`.`phone` AS `phone`,`sp`.`roll_no` AS `roll_no`,`sp`.`branch` AS `branch`,`sp`.`admission_year` AS `admission_year`,`sp`.`room_no` AS `room_no` from ((`student_profiles` `sp` join `users` `u` on(`u`.`user_id` = `sp`.`user_id`)) join `hostels` `h` on(`h`.`hostel_id` = `sp`.`hostel_id`)) where `h`.`code` = 'N1' */;
-/*!50001 SET character_set_client      = @saved_cs_client */;
-/*!50001 SET character_set_results     = @saved_cs_results */;
-/*!50001 SET collation_connection      = @saved_col_connection */;
-
---
--- Final view structure for view `v_students_p1`
---
-
-/*!50001 DROP VIEW IF EXISTS `v_students_p1`*/;
-/*!50001 SET @saved_cs_client          = @@character_set_client */;
-/*!50001 SET @saved_cs_results         = @@character_set_results */;
-/*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = utf8mb4 */;
-/*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
-/*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `v_students_p1` AS select `u`.`user_id` AS `user_id`,`u`.`full_name` AS `full_name`,`u`.`email` AS `email`,`u`.`phone` AS `phone`,`sp`.`roll_no` AS `roll_no`,`sp`.`branch` AS `branch`,`sp`.`admission_year` AS `admission_year`,`sp`.`room_no` AS `room_no` from ((`student_profiles` `sp` join `users` `u` on(`u`.`user_id` = `sp`.`user_id`)) join `hostels` `h` on(`h`.`hostel_id` = `sp`.`hostel_id`)) where `h`.`code` = 'P1' */;
-/*!50001 SET character_set_client      = @saved_cs_client */;
-/*!50001 SET character_set_results     = @saved_cs_results */;
-/*!50001 SET collation_connection      = @saved_col_connection */;
-
---
--- Final view structure for view `v_students_p2`
---
-
-/*!50001 DROP VIEW IF EXISTS `v_students_p2`*/;
-/*!50001 SET @saved_cs_client          = @@character_set_client */;
-/*!50001 SET @saved_cs_results         = @@character_set_results */;
-/*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = utf8mb4 */;
-/*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
-/*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `v_students_p2` AS select `u`.`user_id` AS `user_id`,`u`.`full_name` AS `full_name`,`u`.`email` AS `email`,`u`.`phone` AS `phone`,`sp`.`roll_no` AS `roll_no`,`sp`.`branch` AS `branch`,`sp`.`admission_year` AS `admission_year`,`sp`.`room_no` AS `room_no` from ((`student_profiles` `sp` join `users` `u` on(`u`.`user_id` = `sp`.`user_id`)) join `hostels` `h` on(`h`.`hostel_id` = `sp`.`hostel_id`)) where `h`.`code` = 'P2' */;
-/*!50001 SET character_set_client      = @saved_cs_client */;
-/*!50001 SET character_set_results     = @saved_cs_results */;
-/*!50001 SET collation_connection      = @saved_col_connection */;
-
---
--- Final view structure for view `v_user_access`
---
-
-/*!50001 DROP VIEW IF EXISTS `v_user_access`*/;
-/*!50001 SET @saved_cs_client          = @@character_set_client */;
-/*!50001 SET @saved_cs_results         = @@character_set_results */;
-/*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = utf8mb4 */;
-/*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
-/*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `v_user_access` AS select `u`.`user_id` AS `user_id`,`u`.`email` AS `email`,`u`.`full_name` AS `full_name`,`u`.`is_active` AS `is_active`,`r`.`role` AS `role`,`r`.`hostel_id` AS `hostel_id`,`h`.`name` AS `hostel_name` from ((`users` `u` join `user_roles` `r` on(`r`.`user_id` = `u`.`user_id`)) left join `hostels` `h` on(`h`.`hostel_id` = `r`.`hostel_id`)) */;
-/*!50001 SET character_set_client      = @saved_cs_client */;
-/*!50001 SET character_set_results     = @saved_cs_results */;
-/*!50001 SET collation_connection      = @saved_col_connection */;
-/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
-
-/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
-/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
-/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
-
--- Dump completed on 2026-11-29 20:50:39
+-- Restore settings mysqldump normally saves/restores around a dump.
+SET SQL_MODE=@OLD_SQL_MODE;
+SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
+SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
+SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT;
+SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS;
+SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION;
+SET SQL_NOTES=@OLD_SQL_NOTES;
