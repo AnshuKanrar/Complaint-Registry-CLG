@@ -201,7 +201,7 @@
                 <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                     <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
                 </svg>
-                <input type="text" placeholder="Search contacts...">
+                <input type="text" id="emergencySearch" placeholder="Search contacts...">
             </div>
         </div>
     </nav>
@@ -215,8 +215,8 @@
         </div>
 
         <!-- SECTION 1: MEDICAL & EMERGENCY SERVICES -->
-        <h2 class="section-title font1">Medical & Emergency Services</h2>
-        <div class="contacts-grid">
+        <h2 class="section-title font1">Medical &amp; Emergency Services</h2>
+        <div class="contacts-grid" id="medicalContactsGrid">
 
             <!-- PHC Ambulance Card -->
             <div class="contact-card theme-list">
@@ -233,8 +233,8 @@
         </div>
 
         <!-- SECTION 2: ADMINISTRATION & CARETAKERS -->
-        <h2 class="section-title font1">Administration & Caretakers</h2>
-        <div class="contacts-grid">
+        <h2 class="section-title font1">Administration &amp; Caretakers</h2>
+        <div class="contacts-grid" id="adminContactsGrid">
 
             <!-- 
               PHP TEAM NOTE: 
@@ -284,7 +284,7 @@
 
         <!-- SECTION 3: HOSTEL SECURITY GUARDS -->
         <h2 class="section-title font1">Hostel Security Guards</h2>
-        <div class="contacts-grid">
+        <div class="contacts-grid" id="guardContactsGrid">
 
             <!-- 
               PHP TEAM NOTE: 
@@ -333,5 +333,6 @@
 
     </main>
 
+    <script src="../core/backend/emergency.js"></script>
 </body>
 </html>
