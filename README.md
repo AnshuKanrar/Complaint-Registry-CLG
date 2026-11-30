@@ -140,10 +140,28 @@ past the original schema dump — see `src/database/*.sql` for every incremental
 ## Getting started
 
 1. Install XAMPP, put this repo under `htdocs/`.
-2. Import the schema: `mysql -u root hostel_complaints < src/database/hostel_complaints_backup.sql`
-3. Run the seed scripts you want (test user, student roster, staff, emergency contacts) — each is a
-   plain `.sql` file or a CLI-only `.php` script in `src/database/`.
+2. Create the database and import the one schema file — this single file now contains everything
+   (tables, triggers, and all 11 views with their real logic, not placeholders), so there's nothing
+   else required for the app itself to work:
+   ```
+   mysql -u root -e "CREATE DATABASE IF NOT EXISTS hostel_complaints"
+   mysql -u root hostel_complaints < src/database/hostel_complaints_backup.sql
+   ```
+   If the last two lines of that import ever print a `Column count of mysql.proc is wrong` error,
+   that's a MariaDB/XAMPP quirk on installs that have never had `mysql_upgrade` run — it only affects
+   the two stored procedures (used for the manual yearly cleanup, never by the website itself), so the
+   app still works. Run `mysql_upgrade -u root` once to fix it if you want those too.
+3. Optionally run the seed scripts for test/demo data (test user, student roster, staff, emergency
+   contacts) — each is a plain `.sql` file or a CLI-only `.php` script in `src/database/`.
 4. Open `http://localhost/<path-to-repo>/src/screens/dashboard.php`.
+
+> **If you previously imported an older copy of `hostel_complaints_backup.sql`** (before this file was
+> consolidated) and the app errors on every page, that's almost certainly why: this project grew a few
+> columns (`complaints.deleted_at`, `complaints.priority_override`) and fixed its views
+> (`add_complaint_soft_delete.sql`, `add_priority.sql`, `fix_views.sql`) *after* the original schema
+> dump was written, as separate migration files. If your database predates those, either re-import the
+> current `hostel_complaints_backup.sql` from scratch, or run those three migration files in that order
+> against your existing database.
 
 ## Default credentials
 
