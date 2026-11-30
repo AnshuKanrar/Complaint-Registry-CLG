@@ -83,7 +83,7 @@ final class UserSession
                FROM complaints c
                JOIN hostels h ON h.hostel_id = c.hostel_id
                JOIN categories cat ON cat.category_id = c.category_id
-              WHERE c.user_id = ? ORDER BY c.created_at DESC', [$id]
+              WHERE c.user_id = ? AND c.deleted_at IS NULL ORDER BY c.created_at DESC', [$id]
         )->fetchAll();
 
         // Counts derived from the rows above — no extra queries to keep in sync.

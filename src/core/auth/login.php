@@ -1,7 +1,7 @@
 <?php
 // Login logic (Controller): POST email + password -> check users table -> store user_id in UserSession.
-require __DIR__ . '/../backend/db.php';
-require __DIR__ . '/../session/UserSession.php';
+require_once __DIR__ . '/../backend/db.php';
+require_once __DIR__ . '/../session/UserSession.php';
 
 const BACK = '../../screens/dashboard.php';
 

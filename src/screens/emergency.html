@@ -153,7 +153,7 @@
         </a>
 
         <!-- 1. Emergency Icon -> Redirects to emergency.html -->
-        <a href="emergency.html" class="btn-square-curved dock-item dock-emergency"
+        <a href="emergency.php" class="btn-square-curved dock-item dock-emergency"
             data-tooltip="Emergency" aria-label="Emergency">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -164,7 +164,7 @@
         </a>
 
         <!-- 2. Personal Issues Icon -> Redirects to myIssues.html -->
-        <a href="myIssues.html" class="btn-square-curved dock-item"
+        <a href="myIssues.php" class="btn-square-curved dock-item"
             data-tooltip="Personal Issues" aria-label="Personal Issues">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -214,121 +214,16 @@
             <p>Immediate assistance numbers for medical emergencies, hostel administration, caretakers, and security personnel.</p>
         </div>
 
-        <!-- SECTION 1: MEDICAL & EMERGENCY SERVICES -->
+        <!-- SECTION 1: CAMPUS-WIDE EMERGENCY SERVICES (emergency_contacts rows with hostel_id = NULL) -->
         <h2 class="section-title font1">Medical & Emergency Services</h2>
         <div class="contacts-grid">
-
-            <!-- PHC Ambulance Card -->
-            <div class="contact-card theme-list">
-                <div>
-                    <span class="role-tag font3">Medical Emergency</span>
-                    <h3 class="person-name font1">PHC Ambulance</h3>
-                    <p class="shift-text">Availability: 24/7 Campus Medical Response</p>
-                </div>
-                <div class="card-footer">
-                    <span class="phone-display font3">+91 98765 43200</span>
-                </div>
-            </div>
-
+            {{campus_contacts}}
         </div>
 
-        <!-- SECTION 2: ADMINISTRATION & CARETAKERS -->
-        <h2 class="section-title font1">Administration & Caretakers</h2>
+        <!-- SECTION 2: YOUR HOSTEL'S CONTACTS (emergency_contacts rows for the logged-in student's hostel_id) -->
+        <h2 class="section-title font1">Your Hostel Contacts</h2>
         <div class="contacts-grid">
-
-            <!-- 
-              PHP TEAM NOTE: 
-              Replace the static cards below with a dynamic loop fetched from your database:
-              <?php foreach($adminContacts as $contact): ?>
-            -->
-
-            <!-- Warden Card -->
-            <div class="contact-card theme-list">
-                <div>
-                    <span class="role-tag font3">Chief Warden</span>
-                    <h3 class="person-name font1">Dr. Rajesh Sharma</h3>
-                    <p class="shift-text">Availability: 24/7 (Escalation Only)</p>
-                </div>
-                <div class="card-footer">
-                    <span class="phone-display font3">+91 98765 43210</span>
-                </div>
-            </div>
-
-            <!-- Day Caretaker Card -->
-            <div class="contact-card theme-list">
-                <div>
-                    <span class="role-tag font3">Day Caretaker</span>
-                    <h3 class="person-name font1">Mr. Suresh Verma</h3>
-                    <p class="shift-text">Shift: 8:00 AM – 8:00 PM</p>
-                </div>
-                <div class="card-footer">
-                    <span class="phone-display font3">+91 98765 43211</span>
-                </div>
-            </div>
-
-            <!-- Night Caretaker Card -->
-            <div class="contact-card theme-list">
-                <div>
-                    <span class="role-tag font3">Night Caretaker</span>
-                    <h3 class="person-name font1">Mr. Ramesh Patel</h3>
-                    <p class="shift-text">Shift: 8:00 PM – 8:00 AM</p>
-                </div>
-                <div class="card-footer">
-                    <span class="phone-display font3">+91 98765 43212</span>
-                </div>
-            </div>
-
-            <!-- <?php endforeach; ?> -->
-
-        </div>
-
-        <!-- SECTION 3: HOSTEL SECURITY GUARDS -->
-        <h2 class="section-title font1">Hostel Security Guards</h2>
-        <div class="contacts-grid">
-
-            <!-- 
-              PHP TEAM NOTE: 
-              <?php foreach($guardContacts as $guard): ?>
-            -->
-
-            <!-- Guard 1 -->
-            <div class="contact-card theme-list">
-                <div>
-                    <span class="role-tag font3">Guard 1 (Main Gate)</span>
-                    <h3 class="person-name font1">Mr. Vikram Singh</h3>
-                    <p class="shift-text">Shift: Morning (6:00 AM – 2:00 PM)</p>
-                </div>
-                <div class="card-footer">
-                    <span class="phone-display font3">+91 98765 43213</span>
-                </div>
-            </div>
-
-            <!-- Guard 2 -->
-            <div class="contact-card theme-list">
-                <div>
-                    <span class="role-tag font3">Guard 2 (Main Gate)</span>
-                    <h3 class="person-name font1">Mr. Manoj Tiwari</h3>
-                    <p class="shift-text">Shift: Evening (2:00 PM – 10:00 PM)</p>
-                </div>
-                <div class="card-footer">
-                    <span class="phone-display font3">+91 98765 43214</span>
-                </div>
-            </div>
-
-            <!-- Guard 3 -->
-            <div class="contact-card theme-list">
-                <div>
-                    <span class="role-tag font3">Guard 3 (Night Patrol)</span>
-                    <h3 class="person-name font1">Mr. Deepak Yadav</h3>
-                    <p class="shift-text">Shift: Night (10:00 PM – 6:00 AM)</p>
-                </div>
-                <div class="card-footer">
-                    <span class="phone-display font3">+91 98765 43215</span>
-                </div>
-            </div>
-
-            <!-- <?php endforeach; ?> -->
-
+            {{hostel_contacts}}
         </div>
 
     </main>

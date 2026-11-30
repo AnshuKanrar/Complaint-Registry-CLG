@@ -1,6 +1,6 @@
 <?php
 // Serves profile.html (kept as plain HTML) with the logged-in user's data filled into {{placeholders}}.
-require __DIR__ . '/../core/session/UserSession.php';
+require_once __DIR__ . '/../core/session/UserSession.php';
 
 $user = UserSession::user();
 if (!$user) { // must be logged in -> back to dashboard with the login popup open

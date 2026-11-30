@@ -1,0 +1,5 @@
+# Uploaded files are user-supplied; never let the server execute them as scripts.
+php_flag engine off
+<FilesMatch "\.(php|php\d|phtml|pl|py|cgi|sh)$">
+    Require all denied
+</FilesMatch>
