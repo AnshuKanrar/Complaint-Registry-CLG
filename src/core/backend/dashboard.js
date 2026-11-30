@@ -1,15 +1,20 @@
 /**
- * Dashboard ledger, search, complaint creation modal, and Me Too upvote wiring.
+ * Dashboard ledger, search, complaint creation modal, Me Too upvotes,
+ * complaint detail/status workflow, and notifications feed.
  */
 (function initDashboard() {
     const complaintsEndpoint = '../../backend/api/complaints.php';
     const createEndpoint = '../../backend/api/complaints_create.php';
+    const detailEndpoint = '../../backend/api/complaint_detail.php';
+    const statusEndpoint = '../../backend/api/complaint_status.php';
     const upvoteEndpoint = '../../backend/api/upvote.php';
+    const notificationsEndpoint = '../../backend/api/notifications.php';
     const metaEndpoint = '../../backend/api/meta.php';
 
     let metaData = { hostels: [], categories: [] };
     let currentComplaints = [];
     let currentQuery = '';
+    let activeDetailComplaintId = 0;
 
     const CATEGORY_ICONS = {
         'Plumbing': '💧',
@@ -55,6 +60,27 @@
         return date.toLocaleDateString();
     }
 
+    function showBoxFeedback(boxId, message, isError) {
+        const box = document.getElementById(boxId);
+        if (!box) {
+            return;
+        }
+        box.textContent = message;
+        box.classList.remove('d-none');
+        box.style.padding = '0.5rem 0.75rem';
+        box.style.borderRadius = '8px';
+        box.style.backgroundColor = isError ? '#f8d7da' : '#d3e4cd';
+        box.style.color = isError ? '#58151c' : '#254621';
+    }
+
+    function clearBoxFeedback(boxId) {
+        const box = document.getElementById(boxId);
+        if (box) {
+            box.textContent = '';
+            box.classList.add('d-none');
+        }
+    }
+
     function renderComplaints() {
         const listEl = document.getElementById('complaintList');
         const countEl = document.getElementById('complaintCount');
@@ -94,7 +120,11 @@
                             ${icon}
                         </div>
                         <div>
-                            <div class="fw-semibold complaint-title">${escapeHtml(c.title)}</div>
+                            <div class="fw-semibold complaint-title">
+                                <a href="#complaintDetailModal" data-detail-id="${c.complaint_id}" class="text-decoration-none" style="color: inherit;">
+                                    ${escapeHtml(c.title)}
+                                </a>
+                            </div>
                             <small class="complaint-meta opacity-75">
                                 <span class="fw-semibold">${escapeHtml(c.hostel_name)}</span>${roomPart} &middot; ${escapeHtml(c.category_name)} &middot; Filed ${formatRelativeTime(c.created_at)}${proofPart}
                             </small>
@@ -128,6 +158,147 @@
         const data = await response.json();
         currentComplaints = Array.isArray(data.complaints) ? data.complaints : [];
         renderComplaints();
+    }
+
+    function renderDetailModal(data) {
+        const titleEl = document.getElementById('detailTitle');
+        const bodyEl = document.getElementById('detailBody');
+        const statusForm = document.getElementById('statusUpdateForm');
+        const statusSelect = document.getElementById('detailStatusSelect');
+        const messageInput = document.getElementById('detailStatusMessage');
+        if (!titleEl || !bodyEl || !statusForm) {
+            return;
+        }
+
+        clearBoxFeedback('statusUpdateFeedback');
+
+        const c = data.complaint;
+        if (!c) {
+            titleEl.textContent = 'Complaint Not Found';
+            bodyEl.innerHTML = '<p class="small opacity-75 mb-0">Unable to load complaint details.</p>';
+            statusForm.classList.add('d-none');
+            return;
+        }
+
+        activeDetailComplaintId = c.complaint_id;
+        const badge = STATUS_BADGE_MAP[c.status] || { cls: 'status-pending', label: c.status_label || c.status };
+        const roomPart = c.room_no ? ` &middot; Room ${escapeHtml(c.room_no)}` : '';
+
+        titleEl.textContent = `${c.code} — ${c.title}`;
+
+        const proofsHtml = (Array.isArray(data.proofs) && data.proofs.length > 0)
+            ? `<div class="mb-3">
+                    <div class="small fw-semibold mb-1">Attached Proof</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        ${data.proofs.map((p) => `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener"><img src="${escapeHtml(p.url)}" alt="Complaint proof" style="max-height: 110px; border-radius: 8px; border: 1px solid rgba(80, 75, 56, 0.25);"></a>`).join('')}
+                    </div>
+               </div>`
+            : '';
+
+        const timeline = Array.isArray(data.timeline) ? data.timeline : [];
+        const timelineHtml = timeline.length > 0
+            ? timeline.map((t) => {
+                const newLbl = (STATUS_BADGE_MAP[t.new_status]?.label) || t.new_status;
+                const oldLbl = t.old_status ? ((STATUS_BADGE_MAP[t.old_status]?.label) || t.old_status) : null;
+                const transition = oldLbl ? `${oldLbl} &rarr; ${newLbl}` : newLbl;
+                const msgPart = t.message ? `<div class="small">${escapeHtml(t.message)}</div>` : '';
+                return `
+                    <div class="notif-item py-2">
+                        <div class="small fw-semibold">${transition} &middot; <span class="opacity-75">${escapeHtml(t.changed_by_name)}</span></div>
+                        ${msgPart}
+                        <small class="font3 opacity-75">${formatRelativeTime(t.created_at)}</small>
+                    </div>`;
+            }).join('')
+            : '<div class="small opacity-75">No timeline updates yet.</div>';
+
+        bodyEl.innerHTML = `
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <small class="font3 opacity-75">
+                    ${escapeHtml(c.hostel_name)}${roomPart} &middot; ${escapeHtml(c.category_name)} &middot; Raised by ${escapeHtml(c.raised_by)}
+                </small>
+                <span class="status-pill ${badge.cls}">${escapeHtml(badge.label)}</span>
+            </div>
+            <p class="small mb-3">${escapeHtml(c.description || '')}</p>
+            ${proofsHtml}
+            <div class="mb-2">
+                <div class="small fw-semibold mb-1">Status Timeline</div>
+                <div>${timelineHtml}</div>
+            </div>`;
+
+        if (data.can_update_status) {
+            statusForm.classList.remove('d-none');
+            if (statusSelect) {
+                statusSelect.value = c.status;
+            }
+            if (messageInput) {
+                messageInput.value = '';
+            }
+        } else {
+            statusForm.classList.add('d-none');
+        }
+    }
+
+    async function loadComplaintDetail(complaintId) {
+        const titleEl = document.getElementById('detailTitle');
+        const bodyEl = document.getElementById('detailBody');
+        if (titleEl) titleEl.textContent = 'Loading complaint...';
+        if (bodyEl) bodyEl.innerHTML = '<p class="small opacity-75 mb-0">Loading details...</p>';
+
+        const response = await fetch(`${detailEndpoint}?id=${encodeURIComponent(complaintId)}`, {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json' },
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            if (titleEl) titleEl.textContent = 'Error';
+            if (bodyEl) bodyEl.innerHTML = `<p class="small opacity-75 mb-0">${escapeHtml(data.error || 'Could not load complaint.')}</p>`;
+            return;
+        }
+        renderDetailModal(data);
+    }
+
+    async function loadNotifications() {
+        const feedEl = document.getElementById('notificationsFeed');
+        if (!feedEl) {
+            return;
+        }
+
+        if (!window.CB_SESSION?.authenticated) {
+            feedEl.innerHTML = `
+                <div class="notif-item theme-list-item px-4 py-3">
+                    <div class="fw-semibold">Sign in for live notifications</div>
+                    <div class="small opacity-75">Log in to see status changes and "Me Too" upvotes on your complaints.</div>
+                </div>`;
+            return;
+        }
+
+        const response = await fetch(notificationsEndpoint, {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json' },
+        });
+        if (!response.ok) {
+            return;
+        }
+        const data = await response.json();
+        const items = Array.isArray(data.notifications) ? data.notifications : [];
+
+        if (items.length === 0) {
+            feedEl.innerHTML = `
+                <div class="notif-item theme-list-item px-4 py-3">
+                    <div class="fw-semibold">You're all caught up</div>
+                    <div class="small opacity-75">No updates or upvotes on your complaints yet.</div>
+                </div>`;
+            return;
+        }
+
+        feedEl.innerHTML = items.map((item) => `
+            <div class="notif-item theme-list-item px-4 py-3">
+                <div class="fw-semibold">${escapeHtml(item.title)}</div>
+                <div class="small opacity-75">${escapeHtml(item.body)}</div>
+                <small class="font3 opacity-75">${formatRelativeTime(item.created_at)}</small>
+            </div>`).join('');
     }
 
     function updateCategoryOptions() {
@@ -225,27 +396,6 @@
         applyStudentDefaults();
     }
 
-    function showModalFeedback(message, isError) {
-        const box = document.getElementById('addComplaintFeedback');
-        if (!box) {
-            return;
-        }
-        box.textContent = message;
-        box.classList.remove('d-none');
-        box.style.padding = '0.5rem 0.75rem';
-        box.style.borderRadius = '8px';
-        box.style.backgroundColor = isError ? '#f8d7da' : '#d3e4cd';
-        box.style.color = isError ? '#58151c' : '#254621';
-    }
-
-    function clearModalFeedback() {
-        const box = document.getElementById('addComplaintFeedback');
-        if (box) {
-            box.textContent = '';
-            box.classList.add('d-none');
-        }
-    }
-
     function bindSearch() {
         const searchForm = document.getElementById('searchForm');
         const searchInput = document.getElementById('searchInput');
@@ -268,13 +418,22 @@
         });
     }
 
-    function bindUpvotes() {
+    function bindListActions() {
         const listEl = document.getElementById('complaintList');
         if (!listEl) {
             return;
         }
 
         listEl.addEventListener('click', async (e) => {
+            const detailLink = e.target.closest('a[data-detail-id]');
+            if (detailLink) {
+                const cid = Number(detailLink.dataset.detailId);
+                if (cid > 0) {
+                    loadComplaintDetail(cid);
+                }
+                return;
+            }
+
             const btn = e.target.closest('button[data-upvote-id]');
             if (!btn) {
                 return;
@@ -325,6 +484,56 @@
         });
     }
 
+    function bindStatusUpdateForm() {
+        const form = document.getElementById('statusUpdateForm');
+        if (!form) {
+            return;
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearBoxFeedback('statusUpdateFeedback');
+
+            const statusSelect = document.getElementById('detailStatusSelect');
+            const messageInput = document.getElementById('detailStatusMessage');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const csrfToken = window.CB_SESSION?.csrf_token || '';
+
+            if (submitBtn) submitBtn.disabled = true;
+            try {
+                const response = await fetch(statusEndpoint, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-Token': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        complaint_id: activeDetailComplaintId,
+                        status: statusSelect ? statusSelect.value : '',
+                        message: messageInput ? messageInput.value.trim() : '',
+                    }),
+                });
+
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    showBoxFeedback('statusUpdateFeedback', data.error || 'Could not update status.', true);
+                    return;
+                }
+
+                await loadComplaintDetail(activeDetailComplaintId);
+                showBoxFeedback('statusUpdateFeedback', 'Status updated successfully.', false);
+                await loadComplaints(currentQuery);
+                await loadNotifications();
+            } catch (_err) {
+                showBoxFeedback('statusUpdateFeedback', 'Network error while updating status.', true);
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        });
+    }
+
     function bindCreateForm() {
         const form = document.getElementById('addComplaintForm');
         const hostelSelect = document.getElementById('complaintHostel');
@@ -342,7 +551,7 @@
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
-            clearModalFeedback();
+            clearBoxFeedback('addComplaintFeedback');
 
             const submitBtn = form.querySelector('button[type="submit"]');
             const formData = new FormData(form);
@@ -362,22 +571,23 @@
 
                 const data = await response.json().catch(() => ({}));
                 if (response.status === 401) {
-                    showModalFeedback('Please log in before submitting a complaint.', true);
+                    showBoxFeedback('addComplaintFeedback', 'Please log in before submitting a complaint.', true);
                     return;
                 }
                 if (!response.ok) {
-                    showModalFeedback(data.error || 'Could not submit complaint.', true);
+                    showBoxFeedback('addComplaintFeedback', data.error || 'Could not submit complaint.', true);
                     return;
                 }
 
                 form.reset();
                 applyStudentDefaults();
                 updateCategoryOptions();
-                clearModalFeedback();
+                clearBoxFeedback('addComplaintFeedback');
                 window.location.hash = '';
                 await loadComplaints(currentQuery);
+                await loadNotifications();
             } catch (_err) {
-                showModalFeedback('Network error while submitting complaint.', true);
+                showBoxFeedback('addComplaintFeedback', 'Network error while submitting complaint.', true);
             } finally {
                 if (submitBtn) submitBtn.disabled = false;
             }
@@ -386,6 +596,7 @@
 
     document.addEventListener('cb:session-ready', () => {
         applyStudentDefaults();
+        loadNotifications();
         if (currentComplaints.length > 0) {
             renderComplaints();
         }
@@ -393,7 +604,8 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         bindSearch();
-        bindUpvotes();
+        bindListActions();
+        bindStatusUpdateForm();
         bindCreateForm();
         loadMeta();
         loadComplaints();

@@ -756,22 +756,46 @@
                 </div>
 
                 <!-- Shown when Dock Notification Toggle is ON -->
-                <div class="notif-active-feed">
+                <div class="notif-active-feed" id="notificationsFeed">
                     <div class="notif-item theme-list-item px-4 py-3">
-                        <div class="fw-semibold">Wi-Fi Issue Resolved</div>
-                        <div class="small opacity-75">Block B maintenance marked your complaint as Done.</div>
-                        <small class="font3 opacity-75">12 mins ago</small>
+                        <div class="fw-semibold">Sign in for live notifications</div>
+                        <div class="small opacity-75">Log in to see status changes and "Me Too" upvotes on your complaints.</div>
                     </div>
-                    <div class="notif-item theme-list-item px-4 py-3">
-                        <div class="fw-semibold">Mess Food Quality Concern</div>
-                        <div class="small opacity-75">Status updated from Pending to In Progress.</div>
-                        <small class="font3 opacity-75">2 hours ago</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pure HTML/CSS Complaint Detail & Staff Status Modal -->
+        <div class="css-modal-overlay" id="complaintDetailModal" role="dialog" aria-modal="true"
+            aria-labelledby="detailTitle">
+            <div class="css-modal-card theme-list">
+                <div class="panel-header d-flex align-items-center justify-content-between px-4 py-3">
+                    <h5 class="font1 fw-bold mb-0" id="detailTitle">Complaint Details</h5>
+                    <a href="#" class="btn-circle" aria-label="Close complaint details">&times;</a>
+                </div>
+                <div class="p-4" style="max-height: 75vh; overflow-y: auto;">
+                    <div id="detailBody">
+                        <p class="small opacity-75 mb-0">Select a complaint to view details and timeline.</p>
                     </div>
-                    <div class="notif-item theme-list-item px-4 py-3">
-                        <div class="fw-semibold">+5 New "Me Too" Upvotes</div>
-                        <div class="small opacity-75">Students in Hostel B upvoted Water Leakage in Room 204.</div>
-                        <small class="font3 opacity-75">1 day ago</small>
-                    </div>
+                    <form id="statusUpdateForm" class="d-none mt-3 pt-3" style="border-top: 1px solid rgba(80, 75, 56, 0.18);" method="post" action="../../backend/api/complaint_status.php">
+                        <div id="statusUpdateFeedback" class="small mb-2 d-none" role="alert"></div>
+                        <div class="mb-2">
+                            <label for="detailStatusSelect" class="form-label small fw-semibold">Update Status</label>
+                            <select class="form-control-themed" id="detailStatusSelect" name="status" required>
+                                <option value="unresolved">Pending</option>
+                                <option value="in_progress">In Progress</option>
+                                <option value="finished">Done</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="detailStatusMessage" class="form-label small fw-semibold">Staff Remark (optional)</label>
+                            <input type="text" class="form-control-themed" id="detailStatusMessage" name="message" maxlength="500" placeholder="Add a short update note...">
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="#" class="btn-rect-curved">Close</a>
+                            <button type="submit" class="btn-rect-curved btn-primary">Save Status</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
